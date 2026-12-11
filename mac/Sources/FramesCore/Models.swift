@@ -31,15 +31,27 @@ public struct AssetInfo: Codable, Equatable, Sendable {
     public var author: String?
     public var title: String?
     public var tags: [String]?
+    /// An online video the file stands in for, such as a YouTube video whose
+    /// thumbnail is stored. Boards play the video in its place.
+    public var video: URL?
+    /// The address the full picture was downloaded from. When it is set and the stored
+    /// file is smaller than the picture, the stored file is a preview and the full
+    /// picture is fetched from here when it is needed.
+    public var original: URL?
 
-    public init(source: URL? = nil, author: String? = nil, title: String? = nil, tags: [String]? = nil) {
+    public init(source: URL? = nil, author: String? = nil, title: String? = nil, tags: [String]? = nil, video: URL? = nil,
+                original: URL? = nil) {
         self.source = source
         self.author = author
         self.title = title
         self.tags = tags
+        self.video = video
+        self.original = original
     }
 
-    public var isEmpty: Bool { source == nil && author == nil && title == nil && (tags ?? []).isEmpty }
+    public var isEmpty: Bool {
+        source == nil && author == nil && title == nil && (tags ?? []).isEmpty && video == nil && original == nil
+    }
 
     public static func tags(from text: String) -> [String] {
         var seen: Set<String> = []
@@ -287,6 +299,8 @@ public struct Viewport: Codable, Equatable, Sendable {
 
 public enum MoodboardPurpose: String, Codable, Sendable {
     case typography
+    /// Ideas joined by branches, laid out around a central one.
+    case mindmap
 }
 
 public struct Moodboard: Codable, Equatable, Sendable {
@@ -296,6 +310,14 @@ public struct Moodboard: Codable, Equatable, Sendable {
     public var purpose: MoodboardPurpose?
     /// When on, typography specimens are kept in full-width lines.
     public var lineMode: Bool?
+    /// Mind map branches between items.
+    public var links: [MindLink]?
+    /// Groups drawn as a named, coloured frame around their items.
+    public var groupStyles: [GroupStyle]?
+    /// Mind map items whose branches are folded away.
+    public var collapsed: [UUID]?
+    /// Mind map only: nil or true keeps branches spaced automatically.
+    public var autoLayout: Bool?
 
     public init() {}
 
@@ -307,8 +329,40 @@ public struct Moodboard: Codable, Equatable, Sendable {
         items = items.filter { ids.contains($0.id) } + items.filter { !ids.contains($0.id) }
     }
 
+    /// Moves each of these up one layer: just above the next item over it that it
+    /// overlaps, so every press shows. Returns false when nothing could move.
+    @discardableResult
+    public mutating func bringForward(_ ids: Set<UUID>) -> Bool {
+        var moved = false
+        for i in items.indices.reversed() where ids.contains(items[i].id) {
+            let bounds = items[i].visibleBounds
+            guard let j = items.indices.first(where: { $0 > i && !ids.contains(items[$0].id)
+                && items[$0].visibleBounds.intersects(bounds) }) else { continue }
+            let item = items.remove(at: i)
+            items.insert(item, at: j)
+            moved = true
+        }
+        return moved
+    }
+
+    /// Moves each of these down one layer: just under the next item below it that it overlaps.
+    @discardableResult
+    public mutating func sendBackward(_ ids: Set<UUID>) -> Bool {
+        var moved = false
+        for i in items.indices where ids.contains(items[i].id) {
+            let bounds = items[i].visibleBounds
+            guard let j = items.indices.last(where: { $0 < i && !ids.contains(items[$0].id)
+                && items[$0].visibleBounds.intersects(bounds) }) else { continue }
+            let item = items.remove(at: i)
+            items.insert(item, at: j)
+            moved = true
+        }
+        return moved
+    }
+
     public mutating func remove(_ ids: Set<UUID>) {
         items.removeAll { ids.contains($0.id) }
+        pruneMindMap()
     }
 
     public mutating func update(_ id: UUID, _ change: (inout CanvasItem) -> Void) {
@@ -327,7 +381,7 @@ public enum SectionContent: Codable, Equatable, Sendable {
 }
 
 public enum SectionKind: String, Codable, CaseIterable, Sendable {
-    case moodboard, storyboard, palette, typography
+    case moodboard, storyboard, palette, typography, mindmap
 
     public var title: String {
         switch self {
@@ -335,6 +389,7 @@ public enum SectionKind: String, Codable, CaseIterable, Sendable {
         case .storyboard: "Storyboard"
         case .palette: "Colour Palette"
         case .typography: "Typography"
+        case .mindmap: "Mind Map"
         }
     }
 
@@ -344,6 +399,7 @@ public enum SectionKind: String, Codable, CaseIterable, Sendable {
         case .storyboard: "film"
         case .palette: "swatchpalette"
         case .typography: "textformat"
+        case .mindmap: "point.3.connected.trianglepath.dotted"
         }
     }
 
@@ -354,6 +410,7 @@ public enum SectionKind: String, Codable, CaseIterable, Sendable {
         case .palette: .palette(ColourPalette.starter)
         case .typography:
             { var board = Moodboard(); board.purpose = .typography; return .moodboard(board) }()
+        case .mindmap: .moodboard(Moodboard.newMindMap())
         }
     }
 }
@@ -378,7 +435,12 @@ public struct BoardSection: Codable, Identifiable, Equatable, Sendable {
         switch content {
         case .storyboard: .storyboard
         case .palette: .palette
-        case .moodboard(let board): board.purpose == .typography ? .typography : .moodboard
+        case .moodboard(let board):
+            switch board.purpose {
+            case .typography: .typography
+            case .mindmap: .mindmap
+            case nil: .moodboard
+            }
         }
     }
 
@@ -407,6 +469,8 @@ public struct Project: Codable, Identifiable, Equatable, Sendable {
     public var color: String?
     /// Sections whose tab is closed. They stay in the project and in the sidebar.
     public var closedSectionIDs: [UUID]?
+    /// Writing kept with the project, which can link to anything in its sections.
+    public var notes: [Note]?
 
     /// A new project starts with one moodboard. Everything else is added as needed.
     public init(id: UUID = UUID(), name: String) {
@@ -421,22 +485,36 @@ public struct Project: Codable, Identifiable, Equatable, Sendable {
     public mutating func renewIdentifiers() {
         id = UUID()
         let selected = sections.firstIndex { $0.id == selectedSectionID } ?? 0
+        // Old id to new, so links in notes follow.
+        var map: [UUID: UUID] = [:]
         for i in sections.indices {
-            sections[i].id = UUID()
+            let newID = UUID()
+            map[sections[i].id] = newID
+            sections[i].id = newID
             switch sections[i].content {
             case .storyboard(var board):
-                for j in board.frames.indices { board.frames[j].id = UUID() }
+                for j in board.frames.indices {
+                    let new = UUID()
+                    map[board.frames[j].id] = new
+                    board.frames[j].id = new
+                }
                 sections[i].content = .storyboard(board)
             case .moodboard(var board):
-                for j in board.items.indices { board.items[j].id = UUID() }
+                map.merge(board.renewItemIdentifiers()) { a, _ in a }
                 sections[i].content = .moodboard(board)
             case .palette(var palette):
-                palette.renewIdentifiers()
+                map.merge(palette.renewIdentifiers()) { a, _ in a }
                 sections[i].content = .palette(palette)
             }
         }
         selectedSectionID = sections[selected].id
         closedSectionIDs = nil
+        renewNotes(map)
+    }
+
+    /// Every stored file the project depends on: its sections' and the pictures in its notes.
+    public var fileNames: [String] {
+        sections.flatMap(\.fileNames) + (notes ?? []).flatMap(\.assetNames)
     }
 
     /// A project read from outside must have something to show.
@@ -562,6 +640,7 @@ public struct TemplateSection: Equatable, Sendable {
 extension Project {
     /// Keeps sections and board settings, drops everything placed on them.
     public mutating func removeContent() {
+        notes = nil
         for i in sections.indices {
             switch sections[i].content {
             case .storyboard(var board):
@@ -685,7 +764,64 @@ public struct Library: Codable, Equatable, Sendable {
         change(&projects[i])
     }
 
+    /// Puts another file in place of one everywhere it is used, keeping its
+    /// credit. Used when an online video gets a copy on this Mac.
+    public mutating func replaceAsset(named old: String, with new: AssetRef) {
+        for project in projects {
+            updateProject(project.id) { project in
+                for section in project.sections {
+                    project.updateSection(section.id) { section in
+                        switch section.content {
+                        case .storyboard(var board):
+                            for i in board.frames.indices where board.frames[i].asset.fileName == old { board.frames[i].asset = new }
+                            section.content = .storyboard(board)
+                        case .moodboard(var board):
+                            for i in board.items.indices {
+                                guard case .image(let asset) = board.items[i].content, asset.fileName == old else { continue }
+                                board.items[i].content = .image(new)
+                                // A different shape: same width, and the old crop no longer fits.
+                                if abs(asset.aspectRatio - new.aspectRatio) > 0.01 {
+                                    board.items[i].crop = nil
+                                    board.items[i].frame.size.height = board.items[i].frame.width / new.aspectRatio
+                                }
+                            }
+                            section.content = .moodboard(board)
+                        case .palette:
+                            break
+                        }
+                    }
+                }
+            }
+        }
+        if let credit = info?[old] { setInfo(credit, for: new.fileName) }
+    }
+
     public var referencedAssetNames: Set<String> {
-        Set((projects + (templates ?? []).map(\.project)).flatMap { $0.sections.flatMap(\.fileNames) })
+        Set((projects + (templates ?? []).map(\.project)).flatMap(\.fileNames))
+    }
+
+    /// Every asset used by a project or template.
+    public var allAssets: [AssetRef] {
+        (projects + (templates ?? []).map(\.project)).flatMap { $0.sections.flatMap(\.assets) }
+    }
+
+    /// Download addresses of pictures stored as previews, by file name.
+    public var originalAddresses: [String: URL] {
+        (info ?? [:]).compactMapValues(\.original)
+    }
+
+    /// A copy whose references to the files in `renamed` point at their new names,
+    /// wherever they appear (frames, canvas items, templates, file info).
+    /// File names are unique UUIDs, so replacing the quoted name is exact.
+    static func renamingAssets(in library: Library, _ renamed: [String: String]) -> Library? {
+        guard let data = try? JSONEncoder().encode(library),
+              var text = String(data: data, encoding: .utf8) else { return nil }
+        for (old, new) in renamed {
+            text = text.replacingOccurrences(of: "\"\(old)\"", with: "\"\(new)\"")
+            // Pictures in notes name their file inside the text.
+            text = text.replacingOccurrences(of: "\(NoteMarkup.imageScheme):\(old) ", with: "\(NoteMarkup.imageScheme):\(new) ")
+            text = text.replacingOccurrences(of: "\(NoteMarkup.imageScheme):\(old))", with: "\(NoteMarkup.imageScheme):\(new))")
+        }
+        return try? JSONDecoder().decode(Library.self, from: Data(text.utf8))
     }
 }

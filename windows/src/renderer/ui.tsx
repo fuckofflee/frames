@@ -13,6 +13,7 @@ export interface UIState {
   deck: boolean
   recovery: boolean
   settings: boolean
+  shortcuts?: boolean
   present?: { from: number; sectionID: UUID }
   sketch?: { sectionID: UUID; frameID: UUID }
   shot?: { sectionID: UUID; frameID: UUID }
@@ -20,7 +21,12 @@ export interface UIState {
   palette?: { asset: AssetRef; sectionID: UUID; itemID?: UUID }
   crop?: { sectionID: UUID; itemID: UUID }
   installedFonts?: { sectionID: UUID }
+  /** An element to select and bring into view: a board item, a group, a frame or a colour. */
   reveal?: UUID
+  /** A note the notes area should open. */
+  openNote?: UUID
+  /** What is selected on a board now, offered first when a note links to the board. */
+  boardSelection?: { project: UUID; section: UUID; ids: UUID[] }
 }
 let ui: UIState = { search: false, templates: false, deck: false, recovery: false, settings: false }
 const listeners = new Set<() => void>()
@@ -29,8 +35,8 @@ export function setUI(change: Partial<UIState>) { ui = { ...ui, ...change }; lis
 export function useUI<T>(select: (s: UIState) => T): T { return useSyncExternalStore(cb => { listeners.add(cb); return () => listeners.delete(cb) }, () => select(ui)) }
 
 /** True while a dialog is up, when the workspace should ignore the keyboard. */
-export const modalOpen = () => !!document.querySelector('.scrim, .present')
-export const isTyping = (t: EventTarget | null) => t instanceof HTMLInputElement && t.type !== 'range' && t.type !== 'checkbox' || t instanceof HTMLTextAreaElement
+export const modalOpen = () => !!document.querySelector('.scrim, .present, .tour')
+export const isTyping = (t: EventTarget | null) => t instanceof HTMLInputElement && t.type !== 'range' && t.type !== 'checkbox' || t instanceof HTMLTextAreaElement || t instanceof HTMLElement && t.isContentEditable
 export const endTextEditing = () => { (document.activeElement as HTMLElement | null)?.blur() }
 export const copyText = (text: string) => { void navigator.clipboard.writeText(text) }
 
@@ -56,6 +62,7 @@ const paths: Record<string, string> = {
   tidy: rr(3, 6, 7, 5, 1) + rr(3, 14, 7, 4, 1) + rr(13, 6, 8, 12, 1),
   align: 'M4 4v16' + rr(7, 7, 13, 4, 1) + rr(7, 14, 8, 4, 1),
   share: 'M12 15V3.5M8.5 7L12 3.5 15.5 7M8 10H6v10.5h12V10h-2',
+  external: 'M14 4h6v6M20 4l-9 9M18 14v6H4V6h6',
   zoomFit: circle(10.5, 10.5, 6.5) + 'M15.5 15.5L20 20M8.5 12.5l4-4M9.5 8.5h3v3M11.5 12.5h-3v-3',
   play: 'M8 5l11 7-11 7z', pause: 'M8.5 5v14M15.5 5v14', back: 'M18 6l-8 6 8 6zM6 6v12', forward: 'M6 6l8 6-8 6zM18 6v12',
   playRect: rr(3, 5, 18, 14, 2.5) + 'M10 9l5.5 3-5.5 3z', plusRect: rr(3, 5, 18, 14, 2.5) + 'M12 9v6M9 12h6',
@@ -76,10 +83,25 @@ const paths: Record<string, string> = {
   star, starFill: star, globe: circle(12, 12, 8.5) + 'M3.5 12h17M12 3.5c3 3 3 14 0 17M12 3.5c-3 3-3 14 0 17',
   speaker: 'M4 9.500h4l5-4v13l-5-4H4zM16.500 9a4 4 0 0 1 0 6', speakerOff: 'M4 9.500h4l5-4v13l-5-4H4zM16 9.500l5 5M21 9.500l-5 5',
   text: 'M5 6h14M12 6v13M9 19h6',
+  pin: 'M9 3.5h6M10 3.5v6l-3 4h10l-3-4v-6M12 13.5V21', pinFill: 'M9 3.5h6M10 3.5v6l-3 4h10l-3-4v-6zM12 13.5V21',
+  splitRight: rr(3, 5, 18, 14, 2.5) + 'M12 5v14', splitDown: rr(3, 5, 18, 14, 2.5) + 'M3 12h18',
+  note: rr(5, 3, 14, 18, 2.5) + 'M8.5 8h7M8.5 12h7M8.5 16h4',
+  mindmap: circle(12, 12, 2.6) + circle(4.5, 6, 1.8) + circle(19.5, 6, 1.8) + circle(4.5, 18, 1.8) + circle(19.5, 18, 1.8) + 'M9.8 10.7L6 7.2M14.2 10.7L18 7.2M9.8 13.3L6 16.8M14.2 13.3L18 16.8',
+  link: 'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1.2 1.2M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1.2-1.2',
+  bold: 'M7 4.5h6a3.5 3.5 0 0 1 0 7H7zM7 11.5h7a3.5 3.5 0 0 1 0 7H7z', italic: 'M10 4.5h8M6 19.5h8M14.5 4.5l-5 15',
+  strike: 'M4 12h16M16.5 7.5c-.8-1.8-2.6-3-4.7-3-2.8 0-4.8 1.6-4.8 3.7M7.5 16.5c.8 1.8 2.6 3 4.700 3 2.800 0 4.800-1.600 4.800-3.700',
+  highlight: 'M9 15l-3 3h5l1.5-1.5M9 15l7.5-7.5 3 3L12 18M9 15l3 3M14.5 5.5l3-1.5 2.5 2.500-1.500 3', heading: 'M5 5v14M13 5v14M5 12h8M16.500 9.500l2.500-1.500v11',
+  checklist: rr(3.5, 4.5, 5, 5, 1) + 'M4.800 7l1.200 1.200 2-2.200M12 7h9M12 17h9' + rr(3.5, 14.5, 5, 5, 1),
+  repeat: 'M17 2.500l3 3-3 3M4 11.500v-1A5 5 0 0 1 9 5.500h11M7 21.500l-3-3 3-3M20 12.500v1a5 5 0 0 1-5 5H4',
+  wand: 'M4 20L15 9M14 5l1-2 1 2 2 1-2 1-1 2-1-2-2-1zM19 11l.6-1.200 1.200-.6-1.200-.6L19 7.400l-.6 1.200-1.200.6 1.200.6z',
+  dashedRect: 'M4 7V5.500A1.500 1.500 0 0 1 5.500 4H7M10 4h4M17 4h1.500A1.500 1.500 0 0 1 20 5.500V7M20 10v4M20 17v1.500a1.500 1.500 0 0 1-1.500 1.500H17M14 20h-4M7 20H5.500A1.500 1.500 0 0 1 4 18.500V17M4 14v-4',
+  branch: 'M6 4v7a4 4 0 0 0 4 4h9M15 11l4 4-4 4', sibling: rr(8, 3, 13, 13, 2.5) + 'M14.500 6.500v6M11.500 9.500h6M5 8v10.500A2.500 2.500 0 0 0 7.500 21H16',
+  spacing: 'M3 12h18M6 9l-3 3 3 3M18 9l3 3-3 3M12 4v4M12 16v4', compose: 'M12 4H6.500A2.500 2.500 0 0 0 4 6.500v11A2.500 2.500 0 0 0 6.500 20h11a2.500 2.500 0 0 0 2.500-2.500V12M10 14l.5-3L18 3.500l2.500 2.500L13 13.500z',
+  maximize: 'M14 4h6v6M20 4l-6.500 6.500M10 20H4v-6M4 20l6.500-6.500', restore: 'M20 4l-6 6M14 5v5h5M4 20l6-6M10 19v-5H5',
 }
-const filled = new Set(['starFill'])
+const filled = new Set(['starFill', 'pinFill'])
 
-export const sectionIcon: Record<SectionKind, string> = { moodboard: 'grid', storyboard: 'film', palette: 'swatches', typography: 'aa' }
+export const sectionIcon: Record<SectionKind, string> = { moodboard: 'grid', storyboard: 'film', palette: 'swatches', typography: 'aa', mindmap: 'mindmap' }
 
 export function Icon({ name, size = 16, className }: { name: string; size?: number; className?: string }) {
   if (name === 'aa') return <span className={`aa ${className ?? ''}`} style={{ fontSize: size * 0.8, width: size }} aria-hidden>Aa</span>

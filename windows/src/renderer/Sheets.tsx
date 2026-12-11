@@ -1,8 +1,9 @@
 import { languages, tr } from '../shared/i18n'
 import { flush } from './store'
+import { ShortcutsSheet } from './Shortcuts'
 import { useEffect, useMemo, useState } from 'react'
 import {
-  Library, Project, SectionKind, TemplateSection, UUID, deleteTemplate, kindOf, kindTitle, moveItem, renewIdentifiers, saveTemplate, search, sectionAssets, sectionFiles,
+  Library, Project, SectionKind, TemplateSection, UUID, deleteTemplate, kindOf, kindTitle, moveItem, renewIdentifiers, saveTemplate, search, sectionAssets, projectFiles,
   selectSection, setInfo, setTemplate,
 } from '../shared/model'
 import { edit, navigate, useApp } from './store'
@@ -13,6 +14,7 @@ import { addFonts } from './Moodboard'
 import { exportDeck } from './exporting'
 import { sectionKinds } from './Sidebar'
 import { CropSheet, InfoSheet, PaletteSheet, PresentView, ShotSheet, SketchSheet } from './MediaSheets'
+import { startTour } from './Tour'
 
 export function Sheets() {
   const ui = useUI(u => u)
@@ -20,6 +22,7 @@ export function Sheets() {
     <>
       {ui.search && <SearchSheet />}
       {ui.settings && <SettingsSheet />}
+      {ui.shortcuts && <ShortcutsSheet />}
       {ui.templates && <TemplatesSheet />}
       {ui.saveTemplate && <SaveTemplateSheet projectID={ui.saveTemplate} />}
       {ui.deck && <DeckSheet />}
@@ -100,7 +103,7 @@ function SettingsSheet() {
       <div className="settings-head">{tr('Frames Settings')}<IconButton name="x" size={12} title={tr('Close')} onClick={close} /></div>
       <div className="group">
         <div className="setting"><span>{tr('Theme')}</span>
-          <div className="seg">{(['system', 'light', 'dark'] as const).map(t => <button key={t} className={s.theme === t ? 'on' : ''} aria-pressed={s.theme === t} onClick={() => setSettings({ theme: t })}>{tr(t === 'system' ? 'System' : t === 'light' ? 'Light' : 'Dark')}</button>)}</div>
+          <div className="seg">{(['system', 'light', 'dark', 'black'] as const).map(t => <button key={t} className={s.theme === t ? 'on' : ''} aria-pressed={s.theme === t} onClick={() => setSettings({ theme: t })}>{tr(t === 'system' ? 'System' : t === 'light' ? 'Light' : t === 'dark' ? 'Dark' : 'Black')}</button>)}</div>
         </div>
         <div className="setting"><span>{tr('Accent')}</span>
           <div className="row" style={{ gap: 4 }}>
@@ -118,12 +121,12 @@ function SettingsSheet() {
             {Object.entries(languages).map(([code, name]) => <option key={code} value={code}>{name}</option>)}
           </select>
         </div>
+        <div className="setting"><span>{tr('Keyboard Shortcuts')}</span><button className="btn" onClick={() => setUI({ settings: false, shortcuts: true })}>{tr('Show')}</button></div>
       </div>
 
-      <div className="group-title">{tr('Workspace')}</div>
+      <div className="group-title">{tr('Tour')}</div>
       <div className="group">
-        <div className="setting"><span>{tr('Show section tabs above the board')}</span><Toggle label={tr('Show section tabs above the board')} on={s.showTabs} onChange={showTabs => setSettings({ showTabs })} /></div>
-        <div className="setting"><span className="caption">{tr('Sections are always listed under the open project in the sidebar.')}</span></div>
+        <div className="setting"><span>{tr('A walk through every part of the window')}</span><button className="btn" onClick={() => { close(); startTour() }}>{tr('Show Tour')}</button></div>
       </div>
 
       <div className="group-title">{tr('Updates')}</div>
@@ -300,7 +303,7 @@ function recover(project: Project, from: Library, label: string) {
   edit(lib => {
     lib.projects.push(copy)
     lib.selectedProjectID = copy.id
-    for (const name of copy.sections.flatMap(sectionFiles)) {
+    for (const name of projectFiles(copy)) {
       const info = from.info?.[name]
       if (info && !lib.info?.[name]) setInfo(lib, name, info)
     }

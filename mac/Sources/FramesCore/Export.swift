@@ -200,7 +200,13 @@ public enum BoardExporter {
 
     public static func moodboardPNG(_ board: Moodboard, dark: Bool, thumbnails: ThumbnailCache) throws -> Data {
         guard !board.items.isEmpty else { throw ExportError.nothingToExport }
-        let content = CanvasGeometry.union(board.items.map { item in
+        let hidden = board.hiddenIDs
+        let shown = board.items.filter { !hidden.contains($0.id) }
+        let frames = (board.groupStyles ?? []).compactMap { style -> (GroupStyle, CGRect)? in
+            let members = shown.filter { $0.groupID == style.id }.map(\.frame)
+            return members.isEmpty ? nil : (style, MindShape.groupFrame(members))
+        }
+        let content = CanvasGeometry.union(frames.map { $0.1.insetBy(dx: 0, dy: -26) } + shown.map { item in
             // Notes hang below their item.
             item.note.isEmpty ? item.visibleBounds
                 : item.visibleBounds.union(CGRect(x: item.frame.minX, y: item.frame.maxY, width: max(item.frame.width, 140), height: 40))
@@ -220,7 +226,35 @@ public enum BoardExporter {
         defer { NSGraphicsContext.restoreGraphicsState() }
         NSGraphicsContext.current = NSGraphicsContext(cgContext: context, flipped: true)
         let ink: NSColor = dark ? .white : .black
-        for item in board.items {
+        func colour(_ hex: String?, alpha: CGFloat = 1) -> CGColor {
+            guard let c = hex.flatMap(HexColor.init) else { return ink.withAlphaComponent(alpha * 0.5).cgColor }
+            return CGColor(srgbRed: c.red, green: c.green, blue: c.blue, alpha: alpha)
+        }
+        for (style, box) in frames {
+            let path = CGPath(roundedRect: box, cornerWidth: 14, cornerHeight: 14, transform: nil)
+            context.addPath(path)
+            context.setFillColor(colour(style.color, alpha: 0.07))
+            context.fillPath()
+            context.addPath(path)
+            context.setStrokeColor(colour(style.color, alpha: 0.5))
+            context.setLineWidth(1.2)
+            context.setLineDash(phase: 0, lengths: [6, 4])
+            context.strokePath()
+            context.setLineDash(phase: 0, lengths: [])
+            let c = HexColor(style.color)
+            draw(style.name, in: CGRect(x: box.minX + 18, y: box.minY - 22, width: max(box.width - 18, 60), height: 18), size: 12,
+                 weight: .semibold, color: c.map { NSColor(srgbRed: $0.red, green: $0.green, blue: $0.blue, alpha: 1) } ?? ink)
+        }
+        let byID = Dictionary(shown.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
+        for link in board.links ?? [] {
+            guard let parent = byID[link.parent], let child = byID[link.child] else { continue }
+            context.addPath(MindShape.branch(from: parent.frame, to: child.frame))
+            context.setStrokeColor(colour(board.branchColor(of: child.id), alpha: 0.85))
+            context.setLineWidth(MindShape.branchWidth(depth: board.depth(of: child.id)))
+            context.setLineCap(.round)
+            context.strokePath()
+        }
+        for item in shown {
             context.saveGState()
             context.translateBy(x: item.frame.midX, y: item.frame.midY)
             context.rotate(by: CGFloat((item.rotation ?? 0) * .pi / 180))
@@ -240,6 +274,19 @@ public enum BoardExporter {
                     context.restoreGState()
                 }
             case .text(let string, let size):
+                if board.isMindMap {
+                    let central = board.parent(of: item.id) == nil
+                    let tint = board.branchColor(of: item.id) ?? (central ? item.color : nil)
+                    let look = MindShape.node(item.frame)
+                    let path = CGPath(roundedRect: look.rect, cornerWidth: look.radius, cornerHeight: look.radius, transform: nil)
+                    context.addPath(path)
+                    context.setFillColor(colour(tint, alpha: central ? 0.16 : 0.09))
+                    context.fillPath()
+                    context.addPath(path)
+                    context.setStrokeColor(colour(tint, alpha: central ? 0.9 : 0.55))
+                    context.setLineWidth(central ? 2 : 1.2)
+                    context.strokePath()
+                }
                 let chosen = item.color.flatMap(HexColor.init).map { NSColor(srgbRed: $0.red, green: $0.green, blue: $0.blue, alpha: 1) }
                 draw(string, in: item.frame.insetBy(dx: 4, dy: 4), size: item.textPoints ?? size.points, color: chosen ?? ink)
             case .drawing(let sketch):

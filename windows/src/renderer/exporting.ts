@@ -10,6 +10,7 @@ import { assetUrl, firstPicture } from './media'
 import { paintStrokes } from './strokes'
 import { ensureFont, fontKey } from './fonts'
 import { endTextEditing } from './ui'
+import { branchColor, branchPath, branchWidth, depthOf, groupFrameRect, hiddenIDs, isMindMap, nodeShape, parentOf } from '../shared/mindmap'
 
 const esc = (s: string) => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!)
 const safeName = (s: string) => s.replace(/[\\/:*?"<>|]/g, '-').trim() || 'Frames'
@@ -17,10 +18,10 @@ const nothing = 'There’s nothing in this section to export yet.'
 const uiFont = '"Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif'
 const dark = () => document.documentElement.dataset.scheme === 'dark'
 
-function current(): { lib: Library; project: Project; section: BoardSection } | undefined {
+function current(sectionID?: string): { lib: Library; project: Project; section: BoardSection } | undefined {
   const lib = getState().lib
   const project = lib.projects.find(p => p.id === lib.selectedProjectID)
-  const section = project?.sections.find(s => s.id === project.selectedSectionID)
+  const section = project?.sections.find(s => s.id === (sectionID ?? project.selectedSectionID))
   return project && section ? { lib, project, section } : undefined
 }
 
@@ -79,7 +80,47 @@ export async function renderMoodboard(board: Moodboard, isDark: boolean): Promis
   ctx.scale(scale, scale)
   ctx.translate(pad - rx(bounds), pad - ry(bounds))
   const ink = (a = 1) => (isDark ? `rgba(255,255,255,${a})` : `rgba(0,0,0,${a})`)
-  for (const item of board.items) {
+  // Mind maps: group frames, then the branches, under the ideas. Folded ideas stay out.
+  const hidden = hiddenIDs(board)
+  const shown = board.items.filter(i => !hidden.has(i.id))
+  const byID = new Map(shown.map(i => [i.id, i]))
+  for (const g of board.groupStyles ?? []) {
+    const members = shown.filter(i => i.groupID === g.id)
+    if (!members.length) continue
+    const box = groupFrameRect(members.map(i => i.frame))
+    ctx.save()
+    ctx.beginPath(); ctx.roundRect(rx(box), ry(box), rw(box), rh(box), 14)
+    ctx.globalAlpha = 0.07; ctx.fillStyle = g.color; ctx.fill()
+    ctx.globalAlpha = 0.5; ctx.strokeStyle = g.color; ctx.lineWidth = 1.2; ctx.setLineDash([6, 4]); ctx.stroke()
+    ctx.globalAlpha = 1; ctx.setLineDash([])
+    if (g.name) write(ctx, g.name, rx(box) + 18, ry(box) - 20, 240, 12, g.color)
+    ctx.restore()
+  }
+  for (const l of board.links ?? []) {
+    const a = byID.get(l.parent), b = byID.get(l.child)
+    if (!a || !b) continue
+    ctx.save()
+    ctx.strokeStyle = branchColor(board, l.child) ?? ink(0.4); ctx.lineWidth = branchWidth(depthOf(board, l.child)); ctx.lineCap = 'round'
+    ctx.stroke(new Path2D(branchPath(a.frame, b.frame)))
+    ctx.restore()
+  }
+  const mind = isMindMap(board)
+  for (const item of shown) {
+    if (mind) {
+      const central = parentOf(board, item.id) === undefined, colour = branchColor(board, item.id) ?? ink()
+      const look = nodeShape(item.frame)
+      ctx.save()
+      ctx.beginPath()
+      if ('text' in item.content) {
+        ctx.roundRect(rx(look.rect), ry(look.rect), rw(look.rect), rh(look.rect), look.radius)
+        ctx.globalAlpha = central ? 0.16 : 0.09; ctx.fillStyle = colour; ctx.fill()
+        ctx.globalAlpha = central ? 0.9 : 0.55; ctx.strokeStyle = colour; ctx.lineWidth = central ? 2 : 1.2; ctx.stroke()
+      } else {
+        ctx.roundRect(rx(item.frame), ry(item.frame), rw(item.frame), rh(item.frame), 6)
+        ctx.globalAlpha = 0.75; ctx.strokeStyle = colour; ctx.lineWidth = 2; ctx.stroke()
+      }
+      ctx.restore()
+    }
     const [w, h] = item.frame[1], x = rx(item.frame), y = ry(item.frame)
     ctx.save()
     ctx.translate(midX(item.frame), midY(item.frame))
@@ -215,9 +256,9 @@ async function storyboardPages(board: Storyboard, title: string, lib: Library): 
 // MARK: Commands
 
 /** Exports the open section: a PDF for a storyboard, otherwise a picture. 'csv' saves a storyboard's shot list. */
-export async function exportSection(format?: 'csv') {
+export async function exportSection(format?: 'csv', sectionID?: string) {
   endTextEditing()
-  const cur = current()
+  const cur = current(sectionID)
   if (!cur) return
   const { lib, project, section } = cur
   const board = storyboardOf(section), mood = moodboardOf(section), palette = paletteOf(section)

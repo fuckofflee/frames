@@ -153,6 +153,28 @@ final class WorkflowTests: XCTestCase {
         XCTAssertTrue(colours.contains { $0.blue > 0.9 && $0.red < 0.1 })
     }
 
+    func testPaletteFindsAVividSubjectOnADarkBackground() throws {
+        // A shaded red disc over a mostly black picture, like a flower filmed at night.
+        let side = 120
+        let context = try XCTUnwrap(CGContext(data: nil, width: side, height: side, bitsPerComponent: 8, bytesPerRow: 0,
+                                              space: CGColorSpace(name: CGColorSpace.sRGB)!,
+                                              bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+        context.setFillColor(CGColor(srgbRed: 0.02, green: 0.02, blue: 0.03, alpha: 1))
+        context.fill(CGRect(x: 0, y: 0, width: side, height: side))
+        for step in 0..<6 {
+            let shade = 0.55 + Double(step) * 0.08
+            context.setFillColor(CGColor(srgbRed: shade, green: 0.12, blue: 0.22, alpha: 1))
+            let inset = CGFloat(30 + step * 4)
+            context.fillEllipse(in: CGRect(x: inset, y: inset, width: CGFloat(side) - 2 * inset, height: CGFloat(side) - 2 * inset))
+        }
+        let image = try XCTUnwrap(context.makeImage())
+        let colours = PaletteExtractor.colors(in: image)
+        XCTAssertTrue(colours.prefix(2).contains { $0.red > 0.5 && $0.green < 0.25 }, "\(colours.map(\.string))")
+        // Cropped to the disc's centre, the black is gone.
+        let centre = PaletteExtractor.colors(in: image, crop: CGRect(x: 0.45, y: 0.45, width: 0.1, height: 0.1))
+        XCTAssertFalse(centre.contains { $0.red < 0.1 && $0.green < 0.1 && $0.blue < 0.1 })
+    }
+
     func testExports() throws {
         let store = AssetStore(root: root())
         let cache = ThumbnailCache(store: store)

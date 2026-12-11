@@ -71,6 +71,18 @@ struct PaletteView: View {
                     .buttonStyle(.plain).foregroundStyle(.tertiary).help("Remove category")
                 }
             }
+            .contextMenu {
+                Button("Copy All Colours") {
+                    copyText(category.colors.map(\.hex).joined(separator: "\n"))
+                    store.announce(String(localized: "\(category.name.isEmpty ? String(localized: "Colours") : category.name) copied"))
+                }
+                .disabled(category.colors.isEmpty)
+                Button("Copy as CSS") {
+                    copyText(Self.css(category.name, category.colors.map(\.hex)))
+                    store.announce(String(localized: "\("CSS") copied"))
+                }
+                .disabled(category.colors.isEmpty)
+            }
             .dropDestination(for: String.self) { items, _ in
                 guard let id = items.first.flatMap({ Self.id(of: $0, prefix: "category:") }),
                       let at = palette.categories.firstIndex(where: { $0.id == category.id }) else { return false }
@@ -90,6 +102,17 @@ struct PaletteView: View {
             addColours(from: urls, to: category.id)
             return !urls.isEmpty
         }
+    }
+
+    /// A category as CSS custom properties, such as --dusk-1: #2B2D42.
+    static func css(_ name: String, _ hexes: [String]) -> String {
+        let folded = name.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: nil).lowercased()
+        var slug = ""
+        for ch in folded { if ch.isASCII && (ch.isLetter || ch.isNumber) { slug.append(ch) } else if !slug.hasSuffix("-") { slug.append("-") } }
+        slug = slug.trimmingCharacters(in: CharacterSet(charactersIn: "-"))
+        if slug.isEmpty { slug = "colour" }
+        let lines = hexes.enumerated().map { "  --\(slug)-\($0.offset + 1): \($0.element);" }
+        return ":root {\n" + lines.joined(separator: "\n") + "\n}"
     }
 
     private func box(_ colour: PaletteColor, in category: PaletteCategory) -> some View {

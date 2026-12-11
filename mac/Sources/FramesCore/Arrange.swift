@@ -92,6 +92,7 @@ extension Moodboard {
 
     public mutating func ungroup(_ ids: Set<UUID>) {
         for id in expandingGroups(ids) { update(id) { $0.groupID = nil } }
+        pruneMindMap()
     }
 
     public mutating func align(_ ids: Set<UUID>, _ edge: Alignment2D) {

@@ -33,3 +33,12 @@ export async function pickFromScreen(): Promise<string | undefined> {
   if (!window.EyeDropper) return undefined
   try { return (await new window.EyeDropper().open()).sRGBHex.toUpperCase() } catch { return undefined }
 }
+
+/** Black or white, whichever reads better on `hex` (same rule as the Mac app). */
+export function inkOn(hex: string): '#000' | '#fff' {
+  const m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})/i.exec(hex.trim())
+  if (!m) return '#000'
+  const lin = (v: number) => { const c = v / 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4 }
+  const [r, g, b] = [m[1], m[2], m[3]].map(x => lin(parseInt(x, 16)))
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.18 ? '#000' : '#fff'
+}

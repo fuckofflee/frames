@@ -1,7 +1,7 @@
 import { setLanguage, tr } from '../shared/i18n'
-import { app, BrowserWindow, dialog, ipcMain, Menu, nativeTheme, net, protocol, safeStorage, session, shell, systemPreferences } from 'electron'
+import { app, BrowserWindow, clipboard, ClipboardItem, dialog, ipcMain, Menu, nativeImage, nativeTheme, net, protocol, safeStorage, session, shell, systemPreferences } from 'electron'
 import { randomUUID } from 'node:crypto'
-import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync, copyFileSync } from 'node:fs'
+import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync, copyFileSync } from 'node:fs'
 import { basename, extname, join, resolve, sep } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { spawn } from 'node:child_process'
@@ -31,7 +31,7 @@ const libraryFile = () => join(dir(), 'library.json')
 const snapshotsDir = () => join(dir(), 'Backups')
 
 const mediaTypes: Record<string, string> = {
-  png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', webp: 'image/webp', bmp: 'image/bmp', avif: 'image/avif',
+  png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', webp: 'image/webp', bmp: 'image/bmp', avif: 'image/avif', jxl: 'image/jxl',
   svg: 'image/svg+xml', tif: 'image/tiff', tiff: 'image/tiff', heic: 'image/heic', mp4: 'video/mp4', m4v: 'video/x-m4v', mov: 'video/quicktime',
   webm: 'video/webm', mp3: 'audio/mpeg', m4a: 'audio/mp4', wav: 'audio/wav', aif: 'audio/aiff', aiff: 'audio/aiff', ogg: 'audio/ogg', flac: 'audio/flac',
 }
@@ -119,7 +119,7 @@ ipcMain.handle('assets:storeBytes', (_e, bytes: ArrayBuffer, ext: string) => {
   return { fileName }
 })
 /** Downloads the first of several addresses that is a picture or a video. */
-ipcMain.handle('assets:fetchMedia', async (_e, urls: string[]) => {
+ipcMain.handle('assets:fetchMedia', async (e, urls: string[], _arenaToken?: boolean, ticket?: string) => {
   let last = 'That link isn’t an image or video.'
   for (const url of urls) {
     try {
@@ -129,11 +129,27 @@ ipcMain.handle('assets:fetchMedia', async (_e, urls: string[]) => {
       const mime = (response.headers.get('content-type') ?? '').split(';')[0].trim().toLowerCase()
       const ext = extensionFor[mime]
       if (!ext || !/^(image|video)\//.test(mime)) { last = 'That link isn’t an image or video.'; continue }
-      const bytes = Buffer.from(await response.arrayBuffer())
+      // Read in pieces, telling the window how far it got when it asked (a ticket).
+      const total = Number(response.headers.get('content-length') ?? -1) || -1
+      const parts: Buffer[] = []
+      let got = 0, told = 0
+      const reader = response.body?.getReader()
+      if (reader) {
+        for (;;) {
+          const { done, value } = await reader.read()
+          if (done) break
+          parts.push(Buffer.from(value)); got += value.byteLength
+          if (got > 400 * 1024 * 1024) break
+          const now = Date.now()
+          if (ticket && now - told > 80) { told = now; e.sender.send('media:progress', ticket, got, total) }
+        }
+      }
+      if (ticket) e.sender.send('media:progress', ticket, got, total > 0 ? total : got)
+      const bytes = Buffer.concat(parts)
       if (bytes.length > 400 * 1024 * 1024) { last = 'That file is too large.'; continue }
       const fileName = `${randomUUID().toUpperCase()}.${ext}`
       writeFileSync(join(assetsDir(), fileName), bytes)
-      return { fileName, url, mime }
+      return { fileName, url, mime, size: bytes.length }
     } catch (error) { last = (error as Error).message }
   }
   throw new Error(last)
@@ -143,8 +159,8 @@ ipcMain.handle('assets:fetchMedia', async (_e, urls: string[]) => {
 // MARK: Dialogs and exports
 
 const filters: Record<string, Electron.FileFilter[]> = {
-  media: [{ name: 'Images and videos', extensions: ['png', 'jpg', 'jpeg', 'gif', 'webp', 'bmp', 'avif', 'tif', 'tiff', 'heic', 'mp4', 'm4v', 'mov', 'webm'] }],
-  image: [{ name: 'Images', extensions: ['png', 'jpg', 'jpeg', 'gif', 'webp', 'bmp', 'avif', 'tif', 'tiff', 'heic'] }],
+  media: [{ name: 'Images and videos', extensions: ['png', 'jpg', 'jpeg', 'gif', 'webp', 'bmp', 'avif', 'jxl', 'tif', 'tiff', 'heic', 'mp4', 'm4v', 'mov', 'webm'] }],
+  image: [{ name: 'Images', extensions: ['png', 'jpg', 'jpeg', 'gif', 'webp', 'bmp', 'avif', 'jxl', 'tif', 'tiff', 'heic'] }],
   audio: [{ name: 'Audio', extensions: ['mp3', 'm4a', 'wav', 'aif', 'aiff', 'ogg', 'flac'] }],
   font: [{ name: 'Fonts', extensions: ['ttf', 'otf', 'ttc', 'otc'] }],
   project: [{ name: 'Frames project', extensions: ['framesproject'] }],
@@ -224,6 +240,10 @@ ipcMain.handle('video:make', async (_e, target: string, frames: { jpeg: ArrayBuf
   } finally { rmSync(work, { recursive: true, force: true }) }
 })
 ipcMain.handle('shell:reveal', (_e, path: string) => shell.showItemInFolder(path))
+ipcMain.handle('clipboard:image', async (_e, png: ArrayBuffer) => {
+  if (nativeImage.createFromBuffer(Buffer.from(png)).isEmpty()) throw new Error('not a picture')
+  await clipboard.write([new ClipboardItem({ 'image/png': new Blob([png], { type: 'image/png' }) })])
+})
 ipcMain.handle('shell:openExternal', (_e, url: string) => { if (/^https?:\/\//.test(url)) return shell.openExternal(url) })
 
 // MARK: Fonts
@@ -387,11 +407,17 @@ ipcMain.handle('window:titleColors', (_e, symbol: string) => { if (process.platf
 // The page decides the language; the menus and dialogs follow it.
 ipcMain.handle('language:set', (_e, code: string) => { setLanguage(code); buildMenu() })
 ipcMain.handle('window:reload', () => mainWindow?.webContents.reload())
+// Keeping the window above other apps, and how see-through it is: two separate settings.
+ipcMain.handle('window:float', (_e, on: boolean) => mainWindow?.setAlwaysOnTop(!!on, 'floating'))
+ipcMain.handle('window:opacity', (_e, value: number) => mainWindow?.setOpacity(Math.min(1, Math.max(0.2, Number(value) || 1))))
 ipcMain.handle('app:version', () => app.getVersion())
 ipcMain.handle('update:check', () => checkForUpdates(mainWindow, true))
 ipcMain.handle('menu:popup', () => { if (mainWindow) Menu.getApplicationMenu()?.popup({ window: mainWindow }) })
-ipcMain.handle('theme:set', (_e, theme: string) => { if (theme === 'system' || theme === 'light' || theme === 'dark') nativeTheme.themeSource = theme })
-ipcMain.handle('system:accent', () => { try { return '#' + systemPreferences.getAccentColor().slice(0, 6).toUpperCase() } catch { return '#0A84FF' } })
+ipcMain.handle('theme:set', (_e, theme: string) => { if (theme === 'system' || theme === 'light' || theme === 'dark') nativeTheme.themeSource = theme; else if (theme === 'black') nativeTheme.themeSource = 'dark' })
+ipcMain.handle('system:accent', () => {
+  // Linux and older systems may have no accent colour to give.
+  try { const hex = systemPreferences.getAccentColor().slice(0, 6).toUpperCase(); return /^[0-9A-F]{6}$/.test(hex) ? '#' + hex : '#0A84FF' } catch { return '#0A84FF' }
+})
 
 // Windows 11 rounds every window itself; Windows 10 is given the shape.
 // shortcut: a shaped corner has no smoothing and loses the Windows 10 shadow, drop this once on Windows 11.
@@ -404,6 +430,22 @@ function roundCorners(win: BrowserWindow) {
   }
   for (const event of ['resize', 'maximize', 'unmaximize', 'enter-full-screen', 'leave-full-screen'] as const) win.on(event as 'resize', shape)
   shape()
+}
+
+/** Errors in the window go to errors.log beside the library, and a crashed or frozen window says so, with a way out. */
+function watchForFailures(win: BrowserWindow) {
+  const log = (line: string) => { try { appendFileSync(join(dir(), 'errors.log'), `${new Date().toISOString()} ${line}\n`) } catch { /* nowhere to write */ } }
+  win.webContents.on('console-message', (e: { level?: string | number; message?: string }, level?: number, message?: string) => {
+    const lvl = e.level ?? level, text = e.message ?? message ?? ''
+    if (lvl === 'error' || lvl === 3) log(text)
+  })
+  win.webContents.on('render-process-gone', (_e, details) => {
+    log(`window gone: ${details.reason} (${details.exitCode})`)
+    if (details.reason === 'clean-exit') return
+    void dialog.showMessageBox(win, { type: 'error', message: tr('Frames stopped drawing its window.'), detail: `${details.reason} (${details.exitCode})`, buttons: [tr('Try Again')] })
+      .then(() => { if (!win.isDestroyed()) win.reload() })
+  })
+  win.on('unresponsive', () => log('window not responding'))
 }
 
 function createWindow() {
@@ -424,6 +466,13 @@ function createWindow() {
   win.webContents.on('will-navigate', e => e.preventDefault())
   // Websites in the browse panel get no Node access, and only the preload that reports drags.
   win.webContents.on('will-attach-webview', (e, prefs, params) => {
+    // YouTube videos on a board play in YouTube's own player, with nothing of Frames inside it.
+    if (params.partition === 'persist:youtube' && /^https:\/\/www\.youtube-nocookie\.com\/embed\//.test(params.src)) {
+      delete prefs.preload
+      prefs.nodeIntegration = false; prefs.contextIsolation = true; prefs.sandbox = true; prefs.webSecurity = true
+      prefs.autoplayPolicy = 'no-user-gesture-required'
+      return
+    }
     if (params.partition !== 'persist:browse') return e.preventDefault()
     prefs.preload = join(__dirname, 'webview-preload.js')
     prefs.nodeIntegration = false; prefs.contextIsolation = true; prefs.sandbox = true; prefs.webSecurity = true
@@ -431,6 +480,7 @@ function createWindow() {
   win.on('enter-full-screen', () => win.webContents.send('fullscreen', true))
   win.on('leave-full-screen', () => win.webContents.send('fullscreen', false))
   win.on('closed', () => { mainWindow = null })
+  watchForFailures(win)
   if (process.env.FRAMES_RENDERER_URL) win.loadURL(process.env.FRAMES_RENDERER_URL)
   else win.loadFile(join(__dirname, '..', 'renderer', 'index.html'))
   win.webContents.once('did-finish-load', () => {
@@ -448,6 +498,7 @@ function buildMenu() {
     { label: tr('File'), submenu: [
       { label: tr('New Project'), accelerator: 'CmdOrCtrl+N', click: () => send('new-project') },
       { label: tr('New Section'), accelerator: 'CmdOrCtrl+T', click: () => send('new-section') },
+      { label: tr('New Note'), accelerator: 'CmdOrCtrl+Alt+N', click: () => send('new-note') },
       { type: 'separator' },
       { label: tr('Export Section…'), accelerator: 'CmdOrCtrl+E', click: () => send('export') },
       { label: tr('Present Storyboard'), accelerator: 'CmdOrCtrl+Enter', click: () => send('present') },
@@ -472,13 +523,21 @@ function buildMenu() {
     ] },
     { label: tr('View'), submenu: [
       { label: tr('Find in All Projects…'), accelerator: 'CmdOrCtrl+F', click: () => send('find') },
-      { label: tr('Show or Hide Browser'), accelerator: 'CmdOrCtrl+Shift+A', click: () => send('browser') },
+      { label: tr('Show or Hide Research'), accelerator: 'CmdOrCtrl+Shift+A', click: () => send('browser') },
+      { label: tr('Show or Hide Notes'), accelerator: 'CmdOrCtrl+Shift+N', click: () => send('notes') },
       { label: tr('Hide or Show Sidebar'), accelerator: 'CmdOrCtrl+Alt+S', click: () => send('sidebar') },
+      { type: 'separator' },
+      // Ctrl+1 to Ctrl+9 switch presets; the page takes those keys, since the presets change.
+      { label: tr('New Layout Preset'), click: () => send('new-preset') },
+      { type: 'separator' },
+      { label: tr('Keep Above Other Apps'), accelerator: 'CmdOrCtrl+Alt+P', click: () => send('float') },
       { type: 'separator' },
       { role: 'togglefullscreen' as const },
       { role: 'toggleDevTools' as const },
     ] },
     { label: tr('Help'), submenu: [
+      { label: tr('Keyboard Shortcuts'), accelerator: 'CmdOrCtrl+/', click: () => send('shortcuts') },
+      { label: tr('Show Tour'), click: () => send('tour') },
       { label: tr('Check for Updates…'), click: () => void checkForUpdates(mainWindow, true) },
     ] },
   ]))

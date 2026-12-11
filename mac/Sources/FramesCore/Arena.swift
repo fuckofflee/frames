@@ -178,9 +178,10 @@ public struct ArenaClient: Sendable {
 
     /// Downloads an image or video from the web into a temporary file whose
     /// extension matches what the server says it is.
-    public static func fetchMedia(_ url: URL) async throws -> URL {
+    /// `progress` hears the bytes received so far and the total, -1 when the server doesn't say.
+    public static func fetchMedia(_ url: URL, progress: DownloadProgress? = nil) async throws -> URL {
         guard url.scheme == "https" else { throw ArenaError.notMedia }
-        let (file, response) = try await URLSession.shared.download(from: url)
+        let (file, response) = try await URLSession.shared.download(from: url, delegate: progress.map(DownloadWatcher.init))
         defer { try? FileManager.default.removeItem(at: file) }
         let code = (response as? HTTPURLResponse)?.statusCode ?? 0
         guard code == 200 else { throw ArenaError.failed(code) }
@@ -194,19 +195,22 @@ public struct ArenaClient: Sendable {
 
     /// Turns a web address into a local media file and its credit. Block pages
     /// are looked up so that the original file is fetched.
-    public func mediaFile(for url: URL) async throws -> (file: URL, info: AssetInfo) {
+    public func mediaFile(for url: URL, progress: DownloadProgress? = nil) async throws -> (file: URL, info: AssetInfo) {
         // A pin's page doesn't carry its picture without running the page, so there is nothing to fetch.
         if Pinterest.isPin(url) { throw ArenaError.notMedia }
         guard let id = Self.blockID(from: url) else {
             var last: Error = ArenaError.notMedia
             for candidate in Pinterest.imageCandidates(for: url) {
-                do { return (try await Self.fetchMedia(candidate), AssetInfo(source: url)) } catch { last = error }
+                do { return (try await Self.fetchMedia(candidate, progress: progress), AssetInfo(source: url, original: candidate)) } catch { last = error }
             }
             throw last
         }
         let found = try await block(id)
         switch found.media {
-        case .image(let file, _), .video(let file, _): return (try await Self.fetchMedia(file), found.credit)
+        case .image(let file, _), .video(let file, _):
+            var credit = found.credit
+            credit.original = file
+            return (try await Self.fetchMedia(file, progress: progress), credit)
         default: throw ArenaError.notMedia
         }
     }
@@ -236,5 +240,34 @@ public struct ArenaClient: Sendable {
         let code = (response as? HTTPURLResponse)?.statusCode ?? 0
         guard code == 200 else { throw ArenaError.failed(code) }
         return file
+    }
+}
+
+/// Hears a download's bytes received and its total (-1 when unknown).
+public typealias DownloadProgress = @Sendable (Int64, Int64) -> Void
+
+/// Reports a download's progress, a few times a second at most.
+final class DownloadWatcher: NSObject, URLSessionTaskDelegate, @unchecked Sendable {
+    private let report: DownloadProgress
+    private var observation: NSKeyValueObservation?
+    private var last = Date.distantPast
+    private let lock = NSLock()
+
+    init(_ report: @escaping DownloadProgress) { self.report = report }
+
+    func urlSession(_ session: URLSession, didCreateTask task: URLSessionTask) {
+        let observation = task.observe(\.countOfBytesReceived) { [weak self] task, _ in
+            // Only a real file: an error page or a page that isn't media says nothing.
+            guard let self, let response = task.response as? HTTPURLResponse, response.statusCode == 200,
+                  let mime = response.mimeType, mime.hasPrefix("image/") || mime.hasPrefix("video/") else { return }
+            let now = Date()
+            let due = self.lock.withLock {
+                guard now.timeIntervalSince(self.last) > 0.08 else { return false }
+                self.last = now
+                return true
+            }
+            if due { self.report(task.countOfBytesReceived, task.countOfBytesExpectedToReceive) }
+        }
+        lock.withLock { self.observation = observation }
     }
 }

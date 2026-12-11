@@ -1,7 +1,7 @@
 // Runs inside the websites shown in the browse panel. It reports what is under a drag, and
 // puts a small "+" on pictures so they can be added without dragging.
 // Backspace and Delete belong to the board unless you are typing in the page: they are handed to the app.
-import { ipcRenderer } from 'electron'
+import { ipcRenderer, webFrame } from 'electron'
 
 function nearest(node: Element | null) {
   const pages = 'a[href*="/block/"], a[href*="/pin/"]'
@@ -98,3 +98,59 @@ document.addEventListener('scroll', e => {
   const box = e.target instanceof Element ? e.target : document.scrollingElement
   if (box) showThumb(box)
 }, true)
+
+// Pinterest only streams its videos: note the MP4 addresses its data carries, by pin, in the page's
+// own world, so adding a video pin can take the file. Same script as on the Mac.
+void webFrame.executeJavaScript(`
+  (() => {
+    // Pinterest: notes the video files the page receives, by pin, so adding a video pin can take its MP4.
+    if (!/(^|[.])pinterest[.]/.test(location.hostname) || window.__framesPins) return;
+    const found = window.__framesPins = {};
+    const mp4s = root => {
+      const out = [];
+      const walk = v => {
+        if (!v || typeof v !== 'object') return;
+        const list = v.video_list;
+        if (list && typeof list === 'object') {
+          const keys = Object.keys(list).filter(k => list[k] && typeof list[k].url === 'string' && list[k].url.includes('.mp4'));
+          keys.sort((a, b) => (list[b].width || 0) - (list[a].width || 0));
+          for (const k of keys) if (!out.includes(list[k].url)) out.push(list[k].url);
+        }
+        for (const k in v) walk(v[k]);
+      };
+      walk(root);
+      return out;
+    };
+    const record = v => {
+      if (!v || typeof v !== 'object') return;
+      if (typeof v.id === 'string' && (v.videos || v.story_pin_data)) {
+        const list = mp4s(v);
+        if (list.length) found[v.id] = list;
+      }
+      for (const k in v) record(v[k]);
+    };
+    const scan = text => {
+      if (typeof text !== 'string' || !text.includes('video_list')) return;
+      try { record(JSON.parse(text)); } catch (e) { /* not data */ }
+    };
+    const isJSON = type => (type || '').includes('json');
+    const fetch0 = window.fetch;
+    window.fetch = function () {
+      return fetch0.apply(this, arguments).then(r => {
+        try { if (isJSON(r.headers.get('content-type'))) r.clone().text().then(scan, () => {}); } catch (e) { /* keep the page working */ }
+        return r;
+      });
+    };
+    const send0 = XMLHttpRequest.prototype.send;
+    XMLHttpRequest.prototype.send = function () {
+      this.addEventListener('load', () => {
+        try { if ((this.responseType === '' || this.responseType === 'text') && isJSON(this.getResponseHeader('content-type'))) scan(this.responseText); } catch (e) { /* keep the page working */ }
+      });
+      return send0.apply(this, arguments);
+    };
+    // The first page can carry its data inside itself.
+    document.addEventListener('DOMContentLoaded', () => {
+      for (const s of document.querySelectorAll('script[type="application/json"]')) scan(s.textContent || '');
+    });
+  })();
+`)

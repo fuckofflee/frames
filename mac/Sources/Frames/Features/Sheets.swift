@@ -109,10 +109,11 @@ struct ShotSheet: View {
     }
 }
 
-/// Dominant colours of an image.
+/// Main colours of an image, or of the frame a playing video shows, within its crop.
 struct PaletteSheet: View {
     @Environment(LibraryStore.self) private var store
     let asset: AssetRef
+    var crop: CGRect?
     let add: ([String]) -> Void
     @State private var colors: [HexColor] = []
     @State private var copied: String?
@@ -140,9 +141,11 @@ struct PaletteSheet: View {
             }
         }
         .task {
-            let (cache, asset) = (store.thumbnails, asset)
+            let (cache, asset, crop) = (store.thumbnails, asset, crop)
+            let shown = await NowShowing.frame(of: asset.fileName)
             colors = await Task.detached {
-                cache.image(asset, bucket: 320).map { PaletteExtractor.colors(in: $0) } ?? []
+                let image = shown ?? cache.image(asset, bucket: 640)
+                return image.map { PaletteExtractor.colors(in: $0, crop: crop) } ?? []
             }.value
         }
     }
@@ -153,7 +156,7 @@ struct PaletteSheet: View {
     NSPasteboard.general.setString(string, forType: .string)
 }
 
-/// Chooses the visible part of an image. The file itself is never changed.
+/// Chooses the visible part of an image or video. The file itself is never changed.
 struct CropSheet: View {
     @Environment(\.dismiss) private var dismiss
     let asset: AssetRef
@@ -175,7 +178,8 @@ struct CropSheet: View {
     var body: some View {
         VStack(spacing: 16) {
             ZStack(alignment: .topLeading) {
-                AssetImage(asset: asset, size: size)
+                // A video plays while it is cropped, so the framing can be judged in motion.
+                MediaView(asset: asset, size: size, autoplay: asset.isVideo ? .init(playing: true, muted: true) : nil)
                 let r = CGRect(x: crop.minX * size.width, y: crop.minY * size.height,
                                width: crop.width * size.width, height: crop.height * size.height)
                 Path { p in p.addRect(CGRect(origin: .zero, size: size)); p.addRect(r) }

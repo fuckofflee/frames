@@ -47,7 +47,7 @@ final class PaletteFontTests: XCTestCase {
         let again = try JSONDecoder().decode(Library.self, from: JSONEncoder().encode(library))
         XCTAssertEqual(again, library)
         XCTAssertEqual(again.projects[0].color, "#FF5A1F")
-        XCTAssertEqual(again.projects[0].sections.map(\.kind), [.moodboard, .moodboard, .storyboard, .palette, .typography])
+        XCTAssertEqual(again.projects[0].sections.map(\.kind), [.moodboard, .moodboard, .storyboard, .palette, .typography, .mindmap])
     }
 
     func testFontFilesAreFoundRegisteredAndLaidOutInLines() throws {

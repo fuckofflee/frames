@@ -3,7 +3,7 @@ import { useRef, useState } from 'react'
 import {
   BoardSection, ColourPalette, PaletteCategory, PaletteColor, Project, UUID, isLight, moveItem, paletteAdd, paletteMove, paletteOf, paletteRemove, paletteSlots, uuid,
 } from '../shared/model'
-import { edit, endCoalescing, warn } from './store'
+import { announce, edit, endCoalescing, warn } from './store'
 import { Anchor, BarSep, ColorWell, FloatingBar, Icon, IconButton, Popover, anchorOf, copyText, divider, useContextMenu } from './ui'
 import { dominantColours, pickFromScreen } from './colours'
 import { exportSection } from './exporting'
@@ -15,6 +15,12 @@ async function coloursOf(files: File[]): Promise<string[]> {
     try { return await dominantColours(url) } catch { return [] } finally { URL.revokeObjectURL(url) }
   }))
   return all.flat()
+}
+
+/** A category as CSS custom properties, such as --dusk-1: #2B2D42. */
+function cssOf(name: string, hexes: string[]) {
+  const slug = name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'colour'
+  return `:root {\n${hexes.map((h, k) => `  --${slug}-${k + 1}: ${h};`).join('\n')}\n}`
 }
 
 export function PaletteView({ project, section, palette }: { project: Project; section: BoardSection; palette: ColourPalette }) {
@@ -73,7 +79,13 @@ export function PaletteView({ project, section, palette }: { project: Project; s
         <div className="palette-body">
           {palette.categories.map(category => (
             <section key={category.id} className="category" onClick={() => setActive(category.id)} {...drop(category)}>
-              <header>
+              <header onContextMenu={e => {
+                if ((e.target as HTMLElement).closest('input')) return
+                menu.open(e, [
+                  { label: tr('Copy All Colours'), disabled: !category.colors.length, onClick: () => { copyText(category.colors.map(c => c.hex).join('\n')); announce(tr('{0} copied', category.name || tr('Colours'))) } },
+                  { label: tr('Copy as CSS'), disabled: !category.colors.length, onClick: () => { copyText(cssOf(category.name, category.colors.map(c => c.hex))); announce(tr('{0} copied', 'CSS')) } },
+                ])
+              }}>
                 <span className="grip" title={tr('Drag to reorder')} draggable onDragStart={e => e.dataTransfer.setData('text/plain', `category:${category.id}`)}><Icon name="handle" size={12} /></span>
                 <input className="category-name" aria-label={tr('Category name')} placeholder={tr('Category name')} value={category.name}
                   onChange={e => { const name = e.target.value; mutate(p => { const c = p.categories.find(k => k.id === category.id); if (c) c.name = name }, `name-${category.id}`) }}
@@ -121,7 +133,7 @@ export function PaletteView({ project, section, palette }: { project: Project; s
         <IconButton name="photo" title={tr('Take the colours of a picture')} onClick={() => picker.current?.click()} />
         <BarSep />
         <IconButton name="categoryPlus" title={tr('Add a category')} onClick={addCategory} />
-        <IconButton name="share" title={tr('Export as image (Ctrl+E)')} onClick={() => void exportSection()} />
+        <IconButton name="share" title={tr('Export as image (Ctrl+E)')} onClick={() => void exportSection(undefined, section.id)} />
         <span className="target">→ {current?.name ?? tr('Colours')}</span>
       </FloatingBar>
       <input ref={picker} type="file" accept="image/*" multiple hidden onChange={e => { const files = [...(e.target.files ?? [])]; e.target.value = ''; if (files.length) void addFrom(files, current?.id) }} />

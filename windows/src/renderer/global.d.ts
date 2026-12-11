@@ -4,14 +4,15 @@ export interface FontFace2 { path: string; family: string; style: string; postSc
 export interface FramesApi {
   platform: string
   popupMenu(): Promise<void>
-  setTheme(theme: 'system' | 'light' | 'dark'): Promise<void>
+  setTheme(theme: 'system' | 'light' | 'dark' | 'black'): Promise<void>
   systemAccent(): Promise<string>
   loadLibrary(): Promise<{ library: Library | null; warning?: string }>
   saveLibrary(lib: Library): Promise<void>
   snapshots(): Promise<{ date: string; library: Library }[]>
   storeFile(path: string): Promise<{ fileName: string; original: string }>
   storeBytes(bytes: ArrayBuffer, ext: string): Promise<{ fileName: string }>
-  fetchMedia(urls: string[]): Promise<{ fileName: string; url: string; mime: string }>
+  fetchMedia(urls: string[], arenaToken?: boolean, ticket?: string): Promise<{ fileName: string; url: string; mime: string; size: number }>
+  onMediaProgress(handler: (ticket: string, got: number, total: number) => void): void
   pathForFile(file: File): string
   chooseFiles(kind: 'media' | 'image' | 'audio' | 'font' | 'project'): Promise<string[]>
   chooseFolder(): Promise<string | null>
@@ -30,14 +31,18 @@ export interface FramesApi {
   videoSavePath(name: string): Promise<string | null>
   makeVideo(target: string, frames: { jpeg: ArrayBuffer; seconds: number }[], soundtrack: string | null, width: number, height: number): Promise<string>
   revealInFolder(path: string): Promise<void>
+  copyImage(png: ArrayBuffer): Promise<void>
   openExternal(url: string): Promise<void>
   webviewPreload(): Promise<string>
   onOpenFile(handler: (path: string) => void): void
   onMenu(handler: (command: string) => void): void
   setLanguage(code: string): Promise<void>
   reload(): Promise<void>
+  setFloating(on: boolean): Promise<void>
+  setOpacity(value: number): Promise<void>
   appVersion(): Promise<string>
   checkForUpdates(): Promise<void>
+  onUpdateAvailable(handler: (version: string | null) => void): void
   onUpdateProgress(handler: (percent: number) => void): void
   onFullScreen(handler: (on: boolean) => void): void
   setTitleBarColors(symbol: string): Promise<void>

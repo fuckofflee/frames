@@ -43,6 +43,7 @@ struct FrameCell<Reorder: Gesture>: View {
             .background(Theme.placeholder)
             .overlay { StrokeLayer(strokes: frame.strokes ?? [], scale: CGSize(width: grid.cellWidth, height: grid.imageHeight)).clipped() }
             .overlay(Rectangle().strokeBorder(Theme.hairline, lineWidth: 0.5))
+            .windowShadow()
             .overlay {
                 if isSelected || isReplaceTarget {
                     Rectangle().strokeBorder(accent, lineWidth: isReplaceTarget ? 3 : 2).padding(-3)

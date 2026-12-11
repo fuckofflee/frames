@@ -161,6 +161,12 @@
   "Diesen Pin zu {0} hinzufügen",
   "Aggiungi questo pin a {0}"
  ],
+ "Add this video to {0}": [
+  "Ajouter cette vidéo à {0}",
+  "Añadir este vídeo a {0}",
+  "Dieses Video zu {0} hinzufügen",
+  "Aggiungi questo video a {0}"
+ ],
  "Add to Palette": [
   "Ajouter à la palette",
   "Añadir a la paleta",
@@ -202,6 +208,12 @@
   "Dirección",
   "Adresse",
   "Indirizzo"
+ ],
+ "Adds the picture the video is showing now, at the video's own size": [
+  "Ajoute l’image affichée par la vidéo en ce moment, à la taille de la vidéo",
+  "Añade la imagen que muestra el vídeo ahora, al tamaño del vídeo",
+  "Fügt das Bild hinzu, das das Video gerade zeigt, in der Größe des Videos",
+  "Aggiunge l’immagine che il video mostra ora, alle dimensioni del video"
  ],
  "Align Bottom": [
   "Aligner en bas",
@@ -467,6 +479,12 @@
   "Seitenleiste schließen (Strg+Umschalt+A)",
   "Chiudi pannello (Ctrl+Maiusc+A)"
  ],
+ "Close Tab": [
+  "Fermer l’onglet",
+  "Cerrar pestaña",
+  "Tab schließen",
+  "Chiudi scheda"
+ ],
  "Close this section": [
   "Fermer cette section",
   "Cerrar esta sección",
@@ -730,6 +748,18 @@
   "Haz doble clic para escribir. Desplaza para moverte, pellizca para hacer zoom.",
   "Doppelklick zum Schreiben. Scrollen zum Verschieben, zum Zoomen zusammenziehen.",
   "Doppio clic per scrivere. Scorri per spostarti, pizzica per lo zoom."
+ ],
+ "Downloading a copy of the video…": [
+  "Téléchargement d’une copie de la vidéo…",
+  "Descargando una copia del vídeo…",
+  "Kopie des Videos wird geladen…",
+  "Download di una copia del video…"
+ ],
+ "Drag to move through the video": [
+  "Faites glisser pour avancer dans la vidéo",
+  "Arrastra para moverte por el vídeo",
+  "Ziehen, um im Video zu springen",
+  "Trascina per spostarti nel video"
  ],
  "Drag to reorder": [
   "Faites glisser pour réordonner",
@@ -1019,6 +1049,12 @@
   "Abschnitte, Bilder und Notizen werden entfernt. Bis zum Beenden kannst du dies widerrufen.",
   "Sezioni, immagini e note vengono rimosse. Puoi annullare fino alla chiusura."
  ],
+ "Keep a Copy on This Mac": [
+  "Garder une copie sur ce Mac",
+  "Guardar una copia en este Mac",
+  "Kopie auf diesem Mac behalten",
+  "Conserva una copia su questo Mac"
+ ],
  "Keep fonts in full-width lines, one under another": [
   "Garder les polices en lignes pleine largeur, les unes sous les autres",
   "Mantener las fuentes en líneas a todo el ancho, una bajo otra",
@@ -1084,6 +1120,18 @@
   "Cargar más",
   "Mehr laden",
   "Carica altro"
+ ],
+ "Looping: off": [
+  "Lecture en boucle : désactivée",
+  "Bucle: desactivado",
+  "Endlosschleife: aus",
+  "Riproduzione continua: disattivata"
+ ],
+ "Looping: on": [
+  "Lecture en boucle : activée",
+  "Bucle: activado",
+  "Endlosschleife: an",
+  "Riproduzione continua: attivata"
  ],
  "Making the deck…": [
   "Création du dossier…",
@@ -1204,6 +1252,12 @@
   "Nueva sección",
   "Neuer Abschnitt",
   "Nuova sezione"
+ ],
+ "New tab": [
+  "Nouvel onglet",
+  "Nueva pestaña",
+  "Neuer Tab",
+  "Nuova scheda"
  ],
  "New Template": [
   "Nouveau modèle",
@@ -1703,12 +1757,6 @@
   "Name des Abschnitts",
   "Nome della sezione"
  ],
- "Sections are always listed under the open project in the sidebar.": [
-  "Les sections sont toujours listées sous le projet ouvert dans la barre latérale.",
-  "Las secciones siempre aparecen bajo el proyecto abierto en la barra lateral.",
-  "Abschnitte werden in der Seitenleiste immer unter dem geöffneten Projekt angezeigt.",
-  "Le sezioni sono sempre elencate sotto il progetto aperto nella barra laterale."
- ],
  "Send to Back": [
   "Mettre à l’arrière-plan",
   "Enviar al fondo",
@@ -1769,18 +1817,6 @@
   "Beschreibungen einblenden",
   "Mostra descrizioni"
  ],
- "Show or Hide Browser": [
-  "Afficher ou masquer le navigateur",
-  "Mostrar u ocultar el navegador",
-  "Browser ein- oder ausblenden",
-  "Mostra o nascondi il browser"
- ],
- "Show section tabs above the board": [
-  "Afficher les onglets de section au-dessus du tableau",
-  "Mostrar pestañas de sección sobre el tablero",
-  "Abschnitts-Tabs über dem Board zeigen",
-  "Mostra i pannelli delle sezioni sopra la tavola"
- ],
  "Show the sidebar (Ctrl+Alt+S)": [
   "Afficher la barre latérale (Ctrl+Alt+S)",
   "Mostrar la barra lateral (Ctrl+Alt+S)",
@@ -1823,11 +1859,23 @@
   "Klein",
   "Piccolo"
  ],
+ "Speed: 1×, 2× or 0.5×": [
+  "Vitesse : 1×, 2× ou 0,5×",
+  "Velocidad: 1×, 2× o 0,5×",
+  "Geschwindigkeit: 1×, 2× oder 0,5×",
+  "Velocità: 1×, 2× o 0,5×"
+ ],
  "Start a Scene Here": [
   "Commencer une scène ici",
   "Empezar una escena aquí",
   "Hier eine Szene beginnen",
   "Inizia una scena qui"
+ ],
+ "Still frame": [
+  "Image fixe",
+  "Fotograma",
+  "Standbild",
+  "Fotogramma"
  ],
  "Storyboard": [
   "Storyboard",
@@ -1973,17 +2021,41 @@
   "Der Dateiname der Tonspur ist ungültig.",
   "Il nome del file della colonna sonora non è valido."
  ],
+ "The tools for keeping videos couldn't be downloaded. Check your connection and try again.": [
+  "Les outils pour garder les vidéos n’ont pas pu être téléchargés. Vérifiez votre connexion et réessayez.",
+  "No se pudieron descargar las herramientas para guardar vídeos. Comprueba tu conexión y vuelve a intentarlo.",
+  "Die Werkzeuge zum Behalten von Videos konnten nicht geladen werden. Prüfe deine Verbindung und versuche es erneut.",
+  "Impossibile scaricare gli strumenti per conservare i video. Controlla la connessione e riprova."
+ ],
  "The video could not be made.\n{0}": [
   "La vidéo n’a pas pu être créée.\n{0}",
   "No se pudo crear el vídeo.\n{0}",
   "Das Video konnte nicht erstellt werden.\n{0}",
   "Impossibile creare il video.\n{0}"
  ],
+ "The video couldn't be downloaded. {0}": [
+  "La vidéo n’a pas pu être téléchargée. {0}",
+  "No se pudo descargar el vídeo. {0}",
+  "Das Video konnte nicht geladen werden. {0}",
+  "Impossibile scaricare il video. {0}"
+ ],
  "The video encoder could not start: {0}": [
   "L’encodeur vidéo n’a pas pu démarrer : {0}",
   "No se pudo iniciar el codificador de vídeo: {0}",
   "Der Videoencoder konnte nicht starten: {0}",
   "Impossibile avviare il codificatore video: {0}"
+ ],
+ "The video is now kept on this Mac": [
+  "La vidéo est maintenant gardée sur ce Mac",
+  "El vídeo ya está guardado en este Mac",
+  "Das Video ist jetzt auf diesem Mac gespeichert",
+  "Il video ora è conservato su questo Mac"
+ ],
+ "The video plays on the board, from where it is now. Only its address and thumbnail are stored.": [
+  "La vidéo se lit sur la planche, à partir d’où elle en est. Seuls son adresse et sa miniature sont enregistrées.",
+  "El vídeo se reproduce en el tablero, desde donde está ahora. Solo se guardan su dirección y su miniatura.",
+  "Das Video läuft auf der Tafel ab der aktuellen Stelle. Gespeichert werden nur Adresse und Vorschaubild.",
+  "Il video si riproduce sulla bacheca, dal punto in cui è ora. Vengono salvati solo l’indirizzo e la miniatura."
  ],
  "Theme": [
   "Thème",
@@ -2014,6 +2086,18 @@
   "No se pudieron leer los colores de este archivo.",
   "Die Farben dieser Datei konnten nicht gelesen werden.",
   "Impossibile leggere i colori di questo file."
+ ],
+ "This frame couldn't be captured. Pause the video and try again.": [
+  "Cette image n’a pas pu être capturée. Mettez la vidéo en pause et réessayez.",
+  "No se pudo capturar este fotograma. Pausa el vídeo y vuelve a intentarlo.",
+  "Dieses Standbild konnte nicht aufgenommen werden. Halte das Video an und versuche es erneut.",
+  "Impossibile catturare questo fotogramma. Metti in pausa il video e riprova."
+ ],
+ "This video can't be played online here, so a copy is being downloaded…": [
+  "Cette vidéo ne peut pas être lue en ligne ici, une copie est en cours de téléchargement…",
+  "Este vídeo no se puede reproducir en línea aquí, así que se está descargando una copia…",
+  "Dieses Video kann hier nicht online abgespielt werden, daher wird eine Kopie geladen…",
+  "Questo video non può essere riprodotto online qui, quindi se ne sta scaricando una copia…"
  ],
  "Those files couldn’t be read as fonts.": [
   "Ces fichiers n’ont pas pu être lus comme des polices.",
@@ -2626,5 +2710,1307 @@
   "Novedades:",
   "Neu in dieser Version:",
   "Novità:"
+ ],
+ "Storage": [
+  "Stockage",
+  "Almacenamiento",
+  "Speicher",
+  "Archiviazione"
+ ],
+ "Store new pictures as JPEG XL": [
+  "Enregistrer les nouvelles images en JPEG XL",
+  "Guardar las imágenes nuevas en JPEG XL",
+  "Neue Bilder als JPEG XL speichern",
+  "Salva le nuove immagini in JPEG XL"
+ ],
+ "JPEG files are recompressed without any loss. Other pictures are stored at a quality you can't tell apart from the original.": [
+  "Les fichiers JPEG sont recompressés sans aucune perte. Les autres images sont enregistrées dans une qualité impossible à distinguer de l'originale.",
+  "Los JPEG se recomprimen sin ninguna pérdida. Las demás imágenes se guardan con una calidad indistinguible del original.",
+  "JPEG-Dateien werden völlig verlustfrei neu komprimiert. Andere Bilder werden in einer vom Original nicht unterscheidbaren Qualität gespeichert.",
+  "I file JPEG vengono ricompressi senza alcuna perdita. Le altre immagini sono salvate con una qualità indistinguibile dall'originale."
+ ],
+ "Convert Existing Pictures…": [
+  "Convertir les images existantes…",
+  "Convertir las imágenes existentes…",
+  "Vorhandene Bilder umwandeln…",
+  "Converti le immagini esistenti…"
+ ],
+ "Convert every stored picture to JPEG XL?": [
+  "Convertir toutes les images enregistrées en JPEG XL ?",
+  "¿Convertir todas las imágenes guardadas a JPEG XL?",
+  "Alle gespeicherten Bilder in JPEG XL umwandeln?",
+  "Convertire tutte le immagini salvate in JPEG XL?"
+ ],
+ "Convert": [
+  "Convertir",
+  "Convertir",
+  "Umwandeln",
+  "Converti"
+ ],
+ "Converting pictures…": [
+  "Conversion des images…",
+  "Convirtiendo imágenes…",
+  "Bilder werden umgewandelt…",
+  "Conversione delle immagini…"
+ ],
+ "{0} saved": [
+  "{0} économisés",
+  "{0} ahorrados",
+  "{0} gespart",
+  "{0} risparmiati"
+ ],
+ "The original files are replaced, and Undo forgets earlier changes. Large web pictures are checked online first. This can take a few minutes.": [
+  "Les fichiers d'origine sont remplacés et l'annulation oublie les modifications précédentes. Les grandes images venues du web sont d'abord vérifiées en ligne. Cela peut prendre quelques minutes.",
+  "Los archivos originales se reemplazan y Deshacer olvida los cambios anteriores. Las imágenes grandes de la web se comprueban antes en línea. Puede tardar unos minutos.",
+  "Die Originaldateien werden ersetzt, und Widerrufen vergisst frühere Änderungen. Große Webbilder werden zuerst online geprüft. Das kann einige Minuten dauern.",
+  "I file originali vengono sostituiti e Annulla dimentica le modifiche precedenti. Le immagini web grandi vengono prima verificate online. Può richiedere qualche minuto."
+ ],
+ "Keep only a preview of large web pictures": [
+  "Ne garder qu'un aperçu des grandes images du web",
+  "Guardar solo una vista previa de las imágenes grandes de la web",
+  "Von großen Webbildern nur eine Vorschau behalten",
+  "Conserva solo un'anteprima delle immagini web grandi"
+ ],
+ "Pictures added from a web page or Are.na are kept at board size. The full picture is downloaded again when you zoom in or present. If the link stops working, the preview stays.": [
+  "Les images ajoutées depuis une page web ou Are.na sont gardées à la taille du tableau. L'image complète est retéléchargée quand vous zoomez ou présentez. Si le lien ne marche plus, l'aperçu reste.",
+  "Las imágenes añadidas desde una página web o Are.na se guardan al tamaño del tablero. La imagen completa se vuelve a descargar al ampliar o presentar. Si el enlace deja de funcionar, la vista previa se conserva.",
+  "Bilder von einer Webseite oder Are.na werden in Board-Größe behalten. Das ganze Bild wird beim Zoomen oder Präsentieren neu geladen. Funktioniert der Link nicht mehr, bleibt die Vorschau.",
+  "Le immagini aggiunte da una pagina web o da Are.na sono conservate alla dimensione della tavola. L'immagine intera viene riscaricata quando ingrandisci o presenti. Se il link smette di funzionare, l'anteprima resta."
+ ],
+ "Checking web pictures…": [
+  "Vérification des images du web…",
+  "Comprobando imágenes de la web…",
+  "Webbilder werden geprüft…",
+  "Verifica delle immagini web…"
+ ],
+ "Keep Above Other Apps": [
+  "Garder au-dessus des autres apps",
+  "Mantener encima de otras apps",
+  "Über anderen Apps halten",
+  "Mantieni sopra le altre app"
+ ],
+ "Keep Frames above other apps (⌥⌘P)": [
+  "Garder Frames au-dessus des autres apps (⌥⌘P)",
+  "Mantener Frames encima de otras apps (⌥⌘P)",
+  "Frames über anderen Apps halten (⌥⌘P)",
+  "Mantieni Frames sopra le altre app (⌥⌘P)"
+ ],
+ "Stop keeping Frames above other apps (⌥⌘P)": [
+  "Ne plus garder Frames au-dessus des autres apps (⌥⌘P)",
+  "Dejar de mantener Frames encima de otras apps (⌥⌘P)",
+  "Frames nicht mehr über anderen Apps halten (⌥⌘P)",
+  "Non mantenere più Frames sopra le altre app (⌥⌘P)"
+ ],
+ "Window opacity": [
+  "Opacité de la fenêtre",
+  "Opacidad de la ventana",
+  "Fensterdeckkraft",
+  "Opacità della finestra"
+ ],
+ "Mind Map": [
+  "Mind map",
+  "Mapa mental",
+  "Mindmap",
+  "Mappa mentale"
+ ],
+ "Central idea": [
+  "Idée centrale",
+  "Idea central",
+  "Zentrale Idee",
+  "Idea centrale"
+ ],
+ "Idea": [
+  "Idée",
+  "Idea",
+  "Idee",
+  "Idea"
+ ],
+ "New group": [
+  "Nouveau groupe",
+  "Nuevo grupo",
+  "Neue Gruppe",
+  "Nuovo gruppo"
+ ],
+ "Add Branch": [
+  "Ajouter une branche",
+  "Añadir rama",
+  "Zweig hinzufügen",
+  "Aggiungi ramo"
+ ],
+ "Add Sibling": [
+  "Ajouter une idée sœur",
+  "Añadir hermana",
+  "Geschwister hinzufügen",
+  "Aggiungi fratello"
+ ],
+ "Expand Branch": [
+  "Déplier la branche",
+  "Desplegar rama",
+  "Zweig aufklappen",
+  "Espandi ramo"
+ ],
+ "Collapse Branch": [
+  "Replier la branche",
+  "Plegar rama",
+  "Zweig zuklappen",
+  "Comprimi ramo"
+ ],
+ "Detach from Branch": [
+  "Détacher de la branche",
+  "Separar de la rama",
+  "Vom Zweig lösen",
+  "Stacca dal ramo"
+ ],
+ "Frame as Group": [
+  "Encadrer en groupe",
+  "Enmarcar como grupo",
+  "Als Gruppe rahmen",
+  "Incornicia come gruppo"
+ ],
+ "Group name": [
+  "Nom du groupe",
+  "Nombre del grupo",
+  "Gruppenname",
+  "Nome del gruppo"
+ ],
+ "Remove Group Frame": [
+  "Retirer le cadre du groupe",
+  "Quitar marco del grupo",
+  "Gruppenrahmen entfernen",
+  "Rimuovi cornice del gruppo"
+ ],
+ "Teal": [
+  "Bleu canard",
+  "Verde azulado",
+  "Petrol",
+  "Verde acqua"
+ ],
+ "Drag to move the group. Double-click to rename it.": [
+  "Glissez pour déplacer le groupe. Double-cliquez pour le renommer.",
+  "Arrastra para mover el grupo. Haz doble clic para renombrarlo.",
+  "Ziehen, um die Gruppe zu verschieben. Doppelklicken, um sie umzubenennen.",
+  "Trascina per spostare il gruppo. Fai doppio clic per rinominarlo."
+ ],
+ "Show this branch": [
+  "Afficher cette branche",
+  "Mostrar esta rama",
+  "Diesen Zweig zeigen",
+  "Mostra questo ramo"
+ ],
+ "Fold this branch": [
+  "Replier cette branche",
+  "Plegar esta rama",
+  "Diesen Zweig zuklappen",
+  "Comprimi questo ramo"
+ ],
+ "Click to add a branch, or drag onto an idea to hang it here": [
+  "Cliquez pour ajouter une branche, ou glissez sur une idée pour l'accrocher ici",
+  "Haz clic para añadir una rama, o arrastra sobre una idea para colgarla aquí",
+  "Klicken, um einen Zweig hinzuzufügen, oder auf eine Idee ziehen, um sie hier anzuhängen",
+  "Fai clic per aggiungere un ramo, o trascina su un'idea per agganciarla qui"
+ ],
+ "Add a branch (Tab)": [
+  "Ajouter une branche (Tab)",
+  "Añadir una rama (Tab)",
+  "Zweig hinzufügen (Tab)",
+  "Aggiungi un ramo (Tab)"
+ ],
+ "Add a sibling (Return)": [
+  "Ajouter une idée sœur (Retour)",
+  "Añadir una hermana (Retorno)",
+  "Geschwister hinzufügen (Return)",
+  "Aggiungi un fratello (Invio)"
+ ],
+ "Auto spacing on": [
+  "Espacement auto activé",
+  "Espaciado automático activado",
+  "Auto-Abstand ein",
+  "Spaziatura auto attivata"
+ ],
+ "Auto spacing off": [
+  "Espacement auto désactivé",
+  "Espaciado automático desactivado",
+  "Auto-Abstand aus",
+  "Spaziatura auto disattivata"
+ ],
+ "Frame the selection as a group (⌘G)": [
+  "Encadrer la sélection en groupe (⌘G)",
+  "Enmarcar la selección como grupo (⌘G)",
+  "Auswahl als Gruppe rahmen (⌘G)",
+  "Incornicia la selezione come gruppo (⌘G)"
+ ],
+ "Unfold every branch": [
+  "Déplier toutes les branches",
+  "Desplegar todas las ramas",
+  "Alle Zweige aufklappen",
+  "Espandi tutti i rami"
+ ],
+ "Fold every branch": [
+  "Replier toutes les branches",
+  "Plegar todas las ramas",
+  "Alle Zweige zuklappen",
+  "Comprimi tutti i rami"
+ ],
+ "Double-click to add an idea": [
+  "Double-cliquez pour ajouter une idée",
+  "Haz doble clic para añadir una idea",
+  "Doppelklicken, um eine Idee hinzuzufügen",
+  "Fai doppio clic per aggiungere un'idea"
+ ],
+ "Tab adds a branch, Return a sibling. Drag ideas onto each other to rearrange.": [
+  "Tab ajoute une branche, Retour une idée sœur. Glissez les idées les unes sur les autres pour réorganiser.",
+  "Tab añade una rama, Retorno una hermana. Arrastra ideas unas sobre otras para reorganizar.",
+  "Tab fügt einen Zweig hinzu, Return ein Geschwister. Ziehe Ideen aufeinander, um sie neu zu ordnen.",
+  "Tab aggiunge un ramo, Invio un fratello. Trascina le idee una sull'altra per riorganizzare."
+ ],
+ "New ideas find a free spot and ideas never sit on top of each other. Drop an idea on another to hang it there.": [
+  "Les nouvelles idées trouvent une place libre et aucune idée ne se superpose. Déposez une idée sur une autre pour l'y accrocher.",
+  "Las nuevas ideas encuentran un hueco libre y ninguna idea se superpone. Suelta una idea sobre otra para colgarla allí.",
+  "Neue Ideen finden einen freien Platz und keine Idee liegt auf einer anderen. Lege eine Idee auf eine andere, um sie dort anzuhängen.",
+  "Le nuove idee trovano un posto libero e nessuna idea si sovrappone. Rilascia un'idea su un'altra per agganciarla lì."
+ ],
+ "Tidy every branch": [
+  "Ranger toutes les branches",
+  "Ordenar todas las ramas",
+  "Alle Zweige aufräumen",
+  "Riordina tutti i rami"
+ ],
+ "Board": [
+  "Plan de travail",
+  "Tablero",
+  "Arbeitsfläche",
+  "Tavola"
+ ],
+ "Notes": [
+  "Notes",
+  "Notas",
+  "Notizen",
+  "Note"
+ ],
+ "Area Type": [
+  "Type de zone",
+  "Tipo de área",
+  "Bereichstyp",
+  "Tipo di area"
+ ],
+ "Selected Tab": [
+  "Onglet sélectionné",
+  "Pestaña seleccionada",
+  "Ausgewählter Tab",
+  "Scheda selezionata"
+ ],
+ "Split Right": [
+  "Scinder à droite",
+  "Dividir a la derecha",
+  "Rechts teilen",
+  "Dividi a destra"
+ ],
+ "Split Down": [
+  "Scinder en bas",
+  "Dividir hacia abajo",
+  "Unten teilen",
+  "Dividi in basso"
+ ],
+ "Maximize Area": [
+  "Agrandir la zone",
+  "Maximizar área",
+  "Bereich maximieren",
+  "Ingrandisci area"
+ ],
+ "Restore Area": [
+  "Rétablir la zone",
+  "Restaurar área",
+  "Bereich wiederherstellen",
+  "Ripristina area"
+ ],
+ "Close Area": [
+  "Fermer la zone",
+  "Cerrar área",
+  "Bereich schließen",
+  "Chiudi area"
+ ],
+ "Area: change what it shows, split or close it": [
+  "Zone : changer ce qu'elle affiche, la scinder ou la fermer",
+  "Área: cambiar lo que muestra, dividirla o cerrarla",
+  "Bereich: Inhalt ändern, teilen oder schließen",
+  "Area: cambia cosa mostra, dividila o chiudila"
+ ],
+ "Notes will appear here.": [
+  "Les notes apparaîtront ici.",
+  "Las notas aparecerán aquí.",
+  "Notizen erscheinen hier.",
+  "Le note appariranno qui."
+ ],
+ "Start writing… Type / for blocks, ⌘K to link, or drop anything from a board.": [
+  "Écrivez… Tapez / pour les blocs, ⌘K pour lier, ou glissez ici un élément d’un tableau.",
+  "Empieza a escribir… Escribe / para bloques, ⌘K para enlazar, o suelta aquí algo de un tablero.",
+  "Schreib los… Tippe / für Blöcke, ⌘K zum Verlinken, oder zieh etwas von einem Board hierher.",
+  "Inizia a scrivere… Digita / per i blocchi, ⌘K per collegare, o trascina qui qualcosa da una tavola."
+ ],
+ "Remove Link": [
+  "Retirer le lien",
+  "Quitar enlace",
+  "Link entfernen",
+  "Rimuovi collegamento"
+ ],
+ "link": [
+  "lien",
+  "enlace",
+  "Link",
+  "collegamento"
+ ],
+ "Heading 1": [
+  "Titre 1",
+  "Título 1",
+  "Überschrift 1",
+  "Titolo 1"
+ ],
+ "Heading 2": [
+  "Titre 2",
+  "Título 2",
+  "Überschrift 2",
+  "Titolo 2"
+ ],
+ "Heading 3": [
+  "Titre 3",
+  "Título 3",
+  "Überschrift 3",
+  "Titolo 3"
+ ],
+ "Bulleted List": [
+  "Liste à puces",
+  "Lista con viñetas",
+  "Aufzählung",
+  "Elenco puntato"
+ ],
+ "Numbered List": [
+  "Liste numérotée",
+  "Lista numerada",
+  "Nummerierte Liste",
+  "Elenco numerato"
+ ],
+ "To-do List": [
+  "Liste de tâches",
+  "Lista de tareas",
+  "To-do-Liste",
+  "Elenco di attività"
+ ],
+ "Quote": [
+  "Citation",
+  "Cita",
+  "Zitat",
+  "Citazione"
+ ],
+ "Code Block": [
+  "Bloc de code",
+  "Bloque de código",
+  "Codeblock",
+  "Blocco di codice"
+ ],
+ "Divider": [
+  "Séparateur",
+  "Separador",
+  "Trennlinie",
+  "Separatore"
+ ],
+ "Link to the Board…": [
+  "Lier au plan de travail…",
+  "Enlazar al tablero…",
+  "Mit der Arbeitsfläche verlinken…",
+  "Collega alla tavola…"
+ ],
+ "Open the note “{0}”": [
+  "Ouvrir la note « {0} »",
+  "Abrir la nota «{0}»",
+  "Notiz „{0}“ öffnen",
+  "Apri la nota «{0}»"
+ ],
+ "Show notes tagged #{0}": [
+  "Afficher les notes avec #{0}",
+  "Mostrar notas con #{0}",
+  "Notizen mit #{0} zeigen",
+  "Mostra le note con #{0}"
+ ],
+ "What this linked to is gone": [
+  "Ce que ce lien visait n’existe plus",
+  "Lo que enlazaba ya no existe",
+  "Das verlinkte Element gibt es nicht mehr",
+  "Ciò che collegava non esiste più"
+ ],
+ "Image": [
+  "Image",
+  "Imagen",
+  "Bild",
+  "Immagine"
+ ],
+ "Video": [
+  "Vidéo",
+  "Vídeo",
+  "Video",
+  "Video"
+ ],
+ "Text": [
+  "Texte",
+  "Texto",
+  "Text",
+  "Testo"
+ ],
+ "Sketch": [
+  "Croquis",
+  "Boceto",
+  "Skizze",
+  "Schizzo"
+ ],
+ "Font": [
+  "Police",
+  "Fuente",
+  "Schrift",
+  "Font"
+ ],
+ "Frame": [
+  "Vignette",
+  "Fotograma",
+  "Bild",
+  "Riquadro"
+ ],
+ "Search notes": [
+  "Rechercher dans les notes",
+  "Buscar en las notas",
+  "Notizen durchsuchen",
+  "Cerca nelle note"
+ ],
+ "New note": [
+  "Nouvelle note",
+  "Nueva nota",
+  "Neue Notiz",
+  "Nuova nota"
+ ],
+ "New Note": [
+  "Nouvelle note",
+  "Nueva nota",
+  "Neue Notiz",
+  "Nuova nota"
+ ],
+ "No notes yet": [
+  "Pas encore de notes",
+  "Aún no hay notas",
+  "Noch keine Notizen",
+  "Ancora nessuna nota"
+ ],
+ "No matching notes": [
+  "Aucune note ne correspond",
+  "Ninguna nota coincide",
+  "Keine passenden Notizen",
+  "Nessuna nota corrispondente"
+ ],
+ "Pin to Top": [
+  "Épingler en haut",
+  "Fijar arriba",
+  "Oben anheften",
+  "Fissa in alto"
+ ],
+ "Unpin": [
+  "Désépingler",
+  "Dejar de fijar",
+  "Loslösen",
+  "Rimuovi dall’alto"
+ ],
+ "Copy as Markdown": [
+  "Copier en Markdown",
+  "Copiar como Markdown",
+  "Als Markdown kopieren",
+  "Copia come Markdown"
+ ],
+ "Delete Note": [
+  "Supprimer la note",
+  "Eliminar nota",
+  "Notiz löschen",
+  "Elimina nota"
+ ],
+ "Bold (⌘B)": [
+  "Gras (⌘B)",
+  "Negrita (⌘B)",
+  "Fett (⌘B)",
+  "Grassetto (⌘B)"
+ ],
+ "Italic (⌘I)": [
+  "Italique (⌘I)",
+  "Cursiva (⌘I)",
+  "Kursiv (⌘I)",
+  "Corsivo (⌘I)"
+ ],
+ "Strikethrough (⇧⌘X)": [
+  "Barré (⇧⌘X)",
+  "Tachado (⇧⌘X)",
+  "Durchgestrichen (⇧⌘X)",
+  "Barrato (⇧⌘X)"
+ ],
+ "Highlight (⇧⌘H)": [
+  "Surligner (⇧⌘H)",
+  "Resaltar (⇧⌘H)",
+  "Hervorheben (⇧⌘H)",
+  "Evidenzia (⇧⌘H)"
+ ],
+ "To-do (⇧⌘L)": [
+  "Tâche (⇧⌘L)",
+  "Tarea (⇧⌘L)",
+  "To-do (⇧⌘L)",
+  "Attività (⇧⌘L)"
+ ],
+ "Turn the line into a heading, a list or a quote (or type /)": [
+  "Transformer la ligne en titre, liste ou citation (ou tapez /)",
+  "Convertir la línea en título, lista o cita (o escribe /)",
+  "Zeile in Überschrift, Liste oder Zitat umwandeln (oder / tippen)",
+  "Trasforma la riga in titolo, elenco o citazione (o digita /)"
+ ],
+ "Link": [
+  "Lier",
+  "Enlazar",
+  "Verlinken",
+  "Collega"
+ ],
+ "Link the selected words to a picture, a group, anything on a board, or another note (⌘K)": [
+  "Lier les mots sélectionnés à une image, un groupe, n’importe quel élément d’un plan de travail ou une autre note (⌘K)",
+  "Enlazar las palabras seleccionadas a una imagen, un grupo, cualquier cosa de un tablero u otra nota (⌘K)",
+  "Markierte Wörter mit einem Bild, einer Gruppe, irgendetwas auf einer Arbeitsfläche oder einer anderen Notiz verlinken (⌘K)",
+  "Collega le parole selezionate a un’immagine, un gruppo, qualsiasi elemento di una tavola o un’altra nota (⌘K)"
+ ],
+ "Linked": [
+  "Liés",
+  "Enlazados",
+  "Verlinkt",
+  "Collegati"
+ ],
+ "Selected on the Board": [
+  "Sélection du plan de travail",
+  "Seleccionado en el tablero",
+  "Auswahl auf der Arbeitsfläche",
+  "Selezione sulla tavola"
+ ],
+ "Sections": [
+  "Sections",
+  "Secciones",
+  "Abschnitte",
+  "Sezioni"
+ ],
+ "The Whole Section": [
+  "Toute la section",
+  "Toda la sección",
+  "Ganzer Abschnitt",
+  "Tutta la sezione"
+ ],
+ "Another Note": [
+  "Une autre note",
+  "Otra nota",
+  "Andere Notiz",
+  "Un’altra nota"
+ ],
+ "New Note About This": [
+  "Nouvelle note à ce sujet",
+  "Nueva nota sobre esto",
+  "Neue Notiz dazu",
+  "Nuova nota su questo"
+ ],
+ "Copy Link for Notes": [
+  "Copier le lien pour les notes",
+  "Copiar enlace para las notas",
+  "Link für Notizen kopieren",
+  "Copia collegamento per le note"
+ ],
+ "Link copied: select words in a note and paste": [
+  "Lien copié : sélectionnez des mots dans une note et collez",
+  "Enlace copiado: selecciona palabras en una nota y pega",
+  "Link kopiert: Wörter in einer Notiz markieren und einfügen",
+  "Collegamento copiato: seleziona parole in una nota e incolla"
+ ],
+ "Research": [
+  "Recherche",
+  "Investigación",
+  "Recherche",
+  "Ricerca"
+ ],
+ "Writing": [
+  "Écriture",
+  "Escritura",
+  "Schreiben",
+  "Scrittura"
+ ],
+ "Layout {0}": [
+  "Disposition {0}",
+  "Diseño {0}",
+  "Layout {0}",
+  "Layout {0}"
+ ],
+ "{0} Copy": [
+  "{0} copie",
+  "{0} copia",
+  "{0} Kopie",
+  "{0} copia"
+ ],
+ "New layout preset from the current one": [
+  "Nouveau preset à partir de la disposition actuelle",
+  "Nuevo preajuste a partir del diseño actual",
+  "Neue Voreinstellung aus dem aktuellen Layout",
+  "Nuovo preset dal layout attuale"
+ ],
+ "Delete this preset": [
+  "Supprimer ce preset",
+  "Eliminar este preajuste",
+  "Diese Voreinstellung löschen",
+  "Elimina questo preset"
+ ],
+ "Layout preset: double-click to rename, drag to reorder": [
+  "Preset de disposition : double-clic pour renommer, glisser pour réordonner",
+  "Preajuste de diseño: doble clic para renombrar, arrastra para reordenar",
+  "Layout-Voreinstellung: Doppelklick zum Umbenennen, ziehen zum Sortieren",
+  "Preset di layout: doppio clic per rinominare, trascina per riordinare"
+ ],
+ "Delete Preset": [
+  "Supprimer le preset",
+  "Eliminar preajuste",
+  "Voreinstellung löschen",
+  "Elimina preset"
+ ],
+ "Follow the Sidebar": [
+  "Suivre la barre latérale",
+  "Seguir la barra lateral",
+  "Der Seitenleiste folgen",
+  "Segui la barra laterale"
+ ],
+ "Choose the section this area shows": [
+  "Choisir la section affichée dans cette zone",
+  "Elegir la sección que muestra esta zona",
+  "Abschnitt für diesen Bereich wählen",
+  "Scegli la sezione mostrata in quest’area"
+ ],
+ "Area type: what this area shows": [
+  "Type de zone : ce que cette zone affiche",
+  "Tipo de zona: lo que muestra esta zona",
+  "Bereichstyp: was dieser Bereich zeigt",
+  "Tipo di area: cosa mostra quest’area"
+ ],
+ "image": [
+  "image",
+  "imagen",
+  "Bild",
+  "immagine"
+ ],
+ "video": [
+  "vidéo",
+  "vídeo",
+  "Video",
+  "video"
+ ],
+ "sketch": [
+  "croquis",
+  "boceto",
+  "Skizze",
+  "schizzo"
+ ],
+ "group": [
+  "groupe",
+  "grupo",
+  "Gruppe",
+  "gruppo"
+ ],
+ "Show or Hide Research": [
+  "Afficher ou masquer la recherche",
+  "Mostrar u ocultar la investigación",
+  "Recherche ein- oder ausblenden",
+  "Mostra o nascondi la ricerca"
+ ],
+ "Show or Hide Notes": [
+  "Afficher ou masquer les notes",
+  "Mostrar u ocultar las notas",
+  "Notizen ein- oder ausblenden",
+  "Mostra o nascondi le note"
+ ],
+ "New Layout Preset": [
+  "Nouveau preset de disposition",
+  "Nuevo preajuste de diseño",
+  "Neue Layout-Voreinstellung",
+  "Nuovo preset di layout"
+ ],
+ "Open in a New Area": [
+  "Ouvrir dans une nouvelle zone",
+  "Abrir en una zona nueva",
+  "In neuem Bereich öffnen",
+  "Apri in una nuova area"
+ ],
+ "Open the project's notes (⇧⌘N)": [
+  "Ouvrir les notes du projet (⇧⌘N)",
+  "Abrir las notas del proyecto (⇧⌘N)",
+  "Notizen des Projekts öffnen (⇧⌘N)",
+  "Apri le note del progetto (⇧⌘N)"
+ ],
+ "Bold (Ctrl+B)": [
+  "Gras (Ctrl+B)",
+  "Negrita (Ctrl+B)",
+  "Fett (Ctrl+B)",
+  "Grassetto (Ctrl+B)"
+ ],
+ "Italic (Ctrl+I)": [
+  "Italique (Ctrl+I)",
+  "Cursiva (Ctrl+I)",
+  "Kursiv (Ctrl+I)",
+  "Corsivo (Ctrl+I)"
+ ],
+ "Strikethrough (Ctrl+Shift+X)": [
+  "Barré (Ctrl+Shift+X)",
+  "Tachado (Ctrl+Shift+X)",
+  "Durchgestrichen (Ctrl+Shift+X)",
+  "Barrato (Ctrl+Shift+X)"
+ ],
+ "Highlight (Ctrl+Shift+H)": [
+  "Surligner (Ctrl+Shift+H)",
+  "Resaltar (Ctrl+Shift+H)",
+  "Hervorheben (Ctrl+Shift+H)",
+  "Evidenzia (Ctrl+Shift+H)"
+ ],
+ "To-do (Ctrl+Shift+L)": [
+  "Tâche (Ctrl+Shift+L)",
+  "Tarea (Ctrl+Shift+L)",
+  "To-do (Ctrl+Shift+L)",
+  "Attività (Ctrl+Shift+L)"
+ ],
+ "Frame the selection as a group (Ctrl+G)": [
+  "Encadrer la sélection en groupe (Ctrl+G)",
+  "Enmarcar la selección como grupo (Ctrl+G)",
+  "Auswahl als Gruppe rahmen (Ctrl+G)",
+  "Incornicia la selezione come gruppo (Ctrl+G)"
+ ],
+ "Keep Frames above other apps (Ctrl+Alt+P)": [
+  "Garder Frames au-dessus des autres apps (Ctrl+Alt+P)",
+  "Mantener Frames encima de otras apps (Ctrl+Alt+P)",
+  "Frames über anderen Apps halten (Ctrl+Alt+P)",
+  "Mantieni Frames sopra le altre app (Ctrl+Alt+P)"
+ ],
+ "Stop keeping Frames above other apps (Ctrl+Alt+P)": [
+  "Ne plus garder Frames au-dessus des autres apps (Ctrl+Alt+P)",
+  "Dejar de mantener Frames encima de otras apps (Ctrl+Alt+P)",
+  "Frames nicht mehr über anderen Apps halten (Ctrl+Alt+P)",
+  "Non mantenere più Frames sopra le altre app (Ctrl+Alt+P)"
+ ],
+ "Start writing… Type / for blocks, Ctrl+K to link, or drop anything from a board.": [
+  "Écrivez… Tapez / pour les blocs, Ctrl+K pour lier, ou glissez ici un élément d’un tableau.",
+  "Empieza a escribir… Escribe / para bloques, Ctrl+K para enlazar, o suelta aquí algo de un tablero.",
+  "Schreib los… Tippe / für Blöcke, Ctrl+K zum Verlinken, oder zieh etwas von einem Board hierher.",
+  "Inizia a scrivere… Digita / per i blocchi, Ctrl+K per collegare, o trascina qui qualcosa da una tavola."
+ ],
+ "Link the selected words to a picture, a group, anything on a board, or another note (Ctrl+K)": [
+  "Lier les mots sélectionnés à une image, un groupe, n’importe quel élément d’un plan de travail ou une autre note (Ctrl+K)",
+  "Enlazar las palabras seleccionadas a una imagen, un grupo, cualquier cosa de un tablero u otra nota (Ctrl+K)",
+  "Markierte Wörter mit einem Bild, einer Gruppe, irgendetwas auf einer Arbeitsfläche oder einer anderen Notiz verlinken (Ctrl+K)",
+  "Collega le parole selezionate a un’immagine, un gruppo, qualsiasi elemento di una tavola o un’altra nota (Ctrl+K)"
+ ],
+ "Add a sibling (Enter)": [
+  "Ajouter une idée sœur (Entrée)",
+  "Añadir una hermana (Intro)",
+  "Geschwister hinzufügen (Eingabe)",
+  "Aggiungi un fratello (Invio)"
+ ],
+ "Tab adds a branch, Enter a sibling. Drag ideas onto each other to rearrange.": [
+  "Tab ajoute une branche, Entrée une idée sœur. Glissez les idées les unes sur les autres pour réorganiser.",
+  "Tab añade una rama, Intro una hermana. Arrastra ideas unas sobre otras para reorganizar.",
+  "Tab fügt einen Zweig hinzu, Eingabe ein Geschwister. Ziehe Ideen aufeinander, um sie neu zu ordnen.",
+  "Tab aggiunge un ramo, Invio un fratello. Trascina le idee una sull'altra per riorganizzare."
+ ],
+ "More": [
+  "Plus",
+  "Más",
+  "Mehr",
+  "Altro"
+ ],
+ "Add the picture on screen as a still": [
+  "Ajouter l’image à l’écran comme image fixe",
+  "Añadir la imagen en pantalla como fotograma",
+  "Das Bild auf dem Schirm als Standbild hinzufügen",
+  "Aggiungi l’immagine sullo schermo come fotogramma"
+ ],
+ "The video’s picture can’t be captured yet. Play it for a moment, then try again.": [
+  "L’image de la vidéo ne peut pas encore être capturée. Lisez-la un instant, puis réessayez.",
+  "Todavía no se puede capturar la imagen del vídeo. Reprodúcelo un momento y vuelve a intentarlo.",
+  "Das Bild des Videos kann noch nicht aufgenommen werden. Spiel es kurz ab und versuch es erneut.",
+  "Non è ancora possibile catturare l’immagine del video. Riproducilo per un momento, poi riprova."
+ ],
+ "This video can’t be played here. Open it on YouTube from Details & Tags.": [
+  "Cette vidéo ne peut pas être lue ici. Ouvrez-la sur YouTube depuis Détails et mots-clés.",
+  "Este vídeo no se puede reproducir aquí. Ábrelo en YouTube desde Detalles y etiquetas.",
+  "Dieses Video kann hier nicht abgespielt werden. Öffne es auf YouTube über Details & Schlagwörter.",
+  "Questo video non può essere riprodotto qui. Aprilo su YouTube da Dettagli e tag."
+ ],
+ "Compressing to JPEG XL…": [
+  "Compression JPEG XL…",
+  "Comprimiendo a JPEG XL…",
+  "Komprimierung zu JPEG XL…",
+  "Compressione in JPEG XL…"
+ ],
+ "Importing…": [
+  "Importation…",
+  "Importando…",
+  "Wird importiert…",
+  "Importazione…"
+ ],
+ "Insert a Link": [
+  "Insérer un lien",
+  "Insertar un enlace",
+  "Link einfügen",
+  "Inserisci un link"
+ ],
+ "Insert the Picture": [
+  "Insérer l’image",
+  "Insertar la imagen",
+  "Bild einfügen",
+  "Inserisci l’immagine"
+ ],
+ "Insert the Video’s Picture": [
+  "Insérer l’image de la vidéo",
+  "Insertar la imagen del vídeo",
+  "Bild des Videos einfügen",
+  "Inserisci l’immagine del video"
+ ],
+ "Copy Image": [
+  "Copier l’image",
+  "Copiar imagen",
+  "Bild kopieren",
+  "Copia immagine"
+ ],
+ "Save a Copy…": [
+  "Enregistrer une copie…",
+  "Guardar una copia…",
+  "Kopie sichern…",
+  "Salva una copia…"
+ ],
+ "Picture": [
+  "Image",
+  "Imagen",
+  "Bild",
+  "Immagine"
+ ],
+ "Picture copied": [
+  "Image copiée",
+  "Imagen copiada",
+  "Bild kopiert",
+  "Immagine copiata"
+ ],
+ "Open Source Page": [
+  "Ouvrir la page source",
+  "Abrir página de origen",
+  "Quellseite öffnen",
+  "Apri pagina di origine"
+ ],
+ "Keyboard Shortcuts": [
+  "Raccourcis clavier",
+  "Atajos de teclado",
+  "Tastaturkurzbefehle",
+  "Scorciatoie da tastiera"
+ ],
+ "General": [
+  "Général",
+  "General",
+  "Allgemein",
+  "Generale"
+ ],
+ "Boards": [
+  "Tableaux",
+  "Tableros",
+  "Boards",
+  "Bacheche"
+ ],
+ "Switch layout preset": [
+  "Changer de disposition",
+  "Cambiar de disposición",
+  "Layout wechseln",
+  "Cambia layout"
+ ],
+ "Copy, cut, paste": [
+  "Copier, couper, coller",
+  "Copiar, cortar, pegar",
+  "Kopieren, ausschneiden, einsetzen",
+  "Copia, taglia, incolla"
+ ],
+ "Select All": [
+  "Tout sélectionner",
+  "Seleccionar todo",
+  "Alles auswählen",
+  "Seleziona tutto"
+ ],
+ "Move by 1 point, or 10 with Shift": [
+  "Déplacer de 1 point, ou 10 avec Maj",
+  "Mover 1 punto, o 10 con Mayús",
+  "Um 1 Punkt verschieben, mit Umschalt um 10",
+  "Sposta di 1 punto, o 10 con Maiusc"
+ ],
+ "One layer up or down; hold for the top or bottom": [
+  "Monter ou descendre d’un plan ; maintenir pour aller tout en haut ou en bas",
+  "Subir o bajar una capa; mantén pulsado para ir arriba o abajo del todo",
+  "Eine Ebene nach oben oder unten; gedrückt halten für ganz oben oder unten",
+  "Su o giù di un livello; tieni premuto per andare in cima o in fondo"
+ ],
+ "Zoom in, out, actual size": [
+  "Zoom avant, arrière, taille réelle",
+  "Acercar, alejar, tamaño real",
+  "Vergrößern, verkleinern, Originalgröße",
+  "Ingrandisci, riduci, dimensioni reali"
+ ],
+ "Move around the board": [
+  "Se déplacer dans le tableau",
+  "Moverse por el tablero",
+  "Im Board bewegen",
+  "Muoversi nella bacheca"
+ ],
+ "Go to the next idea": [
+  "Aller à l’idée voisine",
+  "Ir a la idea siguiente",
+  "Zur nächsten Idee",
+  "Vai all’idea successiva"
+ ],
+ "Previous or next frame": [
+  "Vignette précédente ou suivante",
+  "Fotograma anterior o siguiente",
+  "Vorheriges oder nächstes Bild",
+  "Fotogramma precedente o successivo"
+ ],
+ "Present from the selected frame": [
+  "Présenter depuis la vignette choisie",
+  "Presentar desde el fotograma seleccionado",
+  "Ab dem ausgewählten Bild präsentieren",
+  "Presenta dal fotogramma selezionato"
+ ],
+ "Bold, italic": [
+  "Gras, italique",
+  "Negrita, cursiva",
+  "Fett, kursiv",
+  "Grassetto, corsivo"
+ ],
+ "Highlight": [
+  "Surligner",
+  "Resaltar",
+  "Hervorheben",
+  "Evidenzia"
+ ],
+ "To-do": [
+  "Case à cocher",
+  "Tarea",
+  "Aufgabe",
+  "Da fare"
+ ],
+ "Show": [
+  "Afficher",
+  "Mostrar",
+  "Anzeigen",
+  "Mostra"
+ ],
+ "Blocks: headings, lists, quotes": [
+  "Blocs : titres, listes, citations",
+  "Bloques: títulos, listas, citas",
+  "Blöcke: Überschriften, Listen, Zitate",
+  "Blocchi: titoli, elenchi, citazioni"
+ ],
+ "Show everything": [
+  "Tout afficher",
+  "Mostrar todo",
+  "Alles zeigen",
+  "Mostra tutto"
+ ],
+ "Zoom to the selection": [
+  "Zoomer sur la sélection",
+  "Ampliar la selección",
+  "Auf Auswahl zoomen",
+  "Zoom sulla selezione"
+ ],
+ "Add Text": [
+  "Ajouter du texte",
+  "Añadir texto",
+  "Text hinzufügen",
+  "Aggiungi testo"
+ ],
+ "Add Images or Videos…": [
+  "Ajouter des images ou des vidéos…",
+  "Añadir imágenes o vídeos…",
+  "Bilder oder Videos hinzufügen…",
+  "Aggiungi immagini o video…"
+ ],
+ "Show Everything": [
+  "Tout afficher",
+  "Mostrar todo",
+  "Alles zeigen",
+  "Mostra tutto"
+ ],
+ "Next": [
+  "Suivant",
+  "Siguiente",
+  "Weiter",
+  "Avanti"
+ ],
+ "Start": [
+  "Commencer",
+  "Empezar",
+  "Los geht’s",
+  "Inizia"
+ ],
+ "Skip Tour": [
+  "Passer la visite",
+  "Saltar la visita",
+  "Tour überspringen",
+  "Salta il tour"
+ ],
+ "Show Tour": [
+  "Afficher la visite",
+  "Mostrar la visita",
+  "Tour anzeigen",
+  "Mostra il tour"
+ ],
+ "Tour": [
+  "Visite guidée",
+  "Visita guiada",
+  "Tour",
+  "Tour guidato"
+ ],
+ "A walk through every part of the window": [
+  "Un tour de chaque partie de la fenêtre",
+  "Un recorrido por cada parte de la ventana",
+  "Ein Rundgang durch alle Teile des Fensters",
+  "Un giro di ogni parte della finestra"
+ ],
+ "Welcome to Frames": [
+  "Bienvenue dans Frames",
+  "Te damos la bienvenida a Frames",
+  "Willkommen bei Frames",
+  "Benvenuto in Frames"
+ ],
+ "Menus": [
+  "Menus",
+  "Menús",
+  "Menüs",
+  "Menu"
+ ],
+ "Keep on top": [
+  "Toujours devant",
+  "Siempre encima",
+  "Immer im Vordergrund",
+  "Sempre in primo piano"
+ ],
+ "Layout presets": [
+  "Dispositions",
+  "Disposiciones",
+  "Layouts",
+  "Layout"
+ ],
+ "Areas": [
+  "Zones",
+  "Áreas",
+  "Bereiche",
+  "Aree"
+ ],
+ "You’re all set": [
+  "Tout est prêt",
+  "Todo listo",
+  "Alles bereit",
+  "Tutto pronto"
+ ],
+ "Frames keeps a project’s references, boards and notes in one window. This short tour shows what each part does. Use ← and → or Return to move, Esc to leave.": [
+  "Frames garde les références, planches et notes d’un projet dans une seule fenêtre. Cette courte visite montre à quoi sert chaque partie. ← et → ou Retour pour avancer, Échap pour quitter.",
+  "Frames reúne las referencias, tableros y notas de un proyecto en una sola ventana. Esta breve visita muestra para qué sirve cada parte. Usa ← y → o Retorno para avanzar, Esc para salir.",
+  "Frames hält die Referenzen, Boards und Notizen eines Projekts in einem Fenster zusammen. Dieser kurze Rundgang zeigt, wozu jeder Teil dient. Mit ← und → oder Return weiter, mit Esc beenden.",
+  "Frames tiene riferimenti, tavole e note di un progetto in un’unica finestra. Questo breve tour mostra a cosa serve ogni parte. Usa ← e → o Invio per spostarti, Esc per uscire."
+ ],
+ "Frames keeps a project’s references, boards and notes in one window. This short tour shows what each part does. Use the arrow keys or Enter to move, Esc to leave.": [
+  "Frames garde les références, planches et notes d’un projet dans une seule fenêtre. Cette courte visite montre à quoi sert chaque partie. Flèches ou Entrée pour avancer, Échap pour quitter.",
+  "Frames reúne las referencias, tableros y notas de un proyecto en una sola ventana. Esta breve visita muestra para qué sirve cada parte. Usa las flechas o Intro para avanzar, Esc para salir.",
+  "Frames hält die Referenzen, Boards und Notizen eines Projekts in einem Fenster zusammen. Dieser kurze Rundgang zeigt, wozu jeder Teil dient. Mit den Pfeiltasten oder Enter weiter, mit Esc beenden.",
+  "Frames tiene riferimenti, tavole e note di un progetto in un’unica finestra. Questo breve tour mostra a cosa serve ogni parte. Usa le frecce o Invio per spostarti, Esc per uscire."
+ ],
+ "The Frames mark opens the menus: File, Edit, View and Help. Every command and its shortcut is there.": [
+  "Le logo Frames ouvre les menus : Fichier, Édition, Présentation et Aide. Toutes les commandes et leurs raccourcis y sont.",
+  "El logotipo de Frames abre los menús: Archivo, Edición, Visualización y Ayuda. Ahí están todos los comandos y sus atajos.",
+  "Das Frames-Logo öffnet die Menüs: Ablage, Bearbeiten, Darstellung und Hilfe. Dort findest du jeden Befehl und sein Kürzel.",
+  "Il logo di Frames apre i menu: File, Modifica, Vista e Aiuto. Lì trovi ogni comando e la sua scorciatoia."
+ ],
+ "Every project is listed here: click one to open it. Right-click a project to rename it, give it a colour, save it as a template, back it up or send it with AirDrop. New Project starts blank or from a template (⌘N).": [
+  "Chaque projet est listé ici : cliquez pour l’ouvrir. Clic droit sur un projet pour le renommer, lui donner une couleur, l’enregistrer comme modèle, l’envoyer par AirDrop ou le sauvegarder. Nouveau projet part de zéro ou d’un modèle (⌘N).",
+  "Aquí aparecen todos tus proyectos: haz clic en uno para abrirlo. Con clic derecho puedes renombrarlo, darle un color, guardarlo como plantilla, enviarlo por AirDrop o hacer una copia de seguridad. Nuevo proyecto empieza en blanco o desde una plantilla (⌘N).",
+  "Hier stehen alle Projekte: Klicke eins an, um es zu öffnen. Mit Rechtsklick kannst du es umbenennen, einfärben, als Vorlage sichern, per AirDrop senden oder sichern. Neues Projekt startet leer oder aus einer Vorlage (⌘N).",
+  "Qui trovi tutti i progetti: fai clic su uno per aprirlo. Con il clic destro puoi rinominarlo, dargli un colore, salvarlo come modello, inviarlo con AirDrop o farne un backup. Nuovo progetto parte vuoto o da un modello (⌘N)."
+ ],
+ "Every project is listed here: click one to open it. Right-click a project to rename it, give it a colour, save it as a template or back it up. New Project starts blank or from a template (Ctrl+N).": [
+  "Chaque projet est listé ici : cliquez pour l’ouvrir. Clic droit sur un projet pour le renommer, lui donner une couleur, l’enregistrer comme modèle ou le sauvegarder. Nouveau projet part de zéro ou d’un modèle (Ctrl+N).",
+  "Aquí aparecen todos tus proyectos: haz clic en uno para abrirlo. Con clic derecho puedes renombrarlo, darle un color, guardarlo como plantilla o hacer una copia de seguridad. Nuevo proyecto empieza en blanco o desde una plantilla (Ctrl+N).",
+  "Hier stehen alle Projekte: Klicke eins an, um es zu öffnen. Mit Rechtsklick kannst du es umbenennen, einfärben, als Vorlage sichern oder sichern. Neues Projekt startet leer oder aus einer Vorlage (Ctrl+N).",
+  "Qui trovi tutti i progetti: fai clic su uno per aprirlo. Con il clic destro puoi rinominarlo, dargli un colore, salvarlo come modello o farne un backup. Nuovo progetto parte vuoto o da un modello (Ctrl+N)."
+ ],
+ "A project is made of sections: Moodboard, Storyboard, Colour Palette, Typography and Mind Map. Add one here (⌘T). Drag sections to reorder them, double-click one to rename it.": [
+  "Un projet est fait de sections : Moodboard, Storyboard, Palette de couleurs, Typographie et Carte mentale. Ajoutez-en une ici (⌘T). Faites glisser les sections pour les réordonner, double-clic pour renommer.",
+  "Un proyecto se compone de secciones: Moodboard, Storyboard, Paleta de colores, Tipografía y Mapa mental. Añade una aquí (⌘T). Arrastra las secciones para reordenarlas, doble clic para renombrar.",
+  "Ein Projekt besteht aus Abschnitten: Moodboard, Storyboard, Farbpalette, Typografie und Mindmap. Füge hier einen hinzu (⌘T). Ziehe Abschnitte zum Umordnen, Doppelklick zum Umbenennen.",
+  "Un progetto è fatto di sezioni: Moodboard, Storyboard, Palette colori, Tipografia e Mappa mentale. Aggiungine una qui (⌘T). Trascina le sezioni per riordinarle, doppio clic per rinominarle."
+ ],
+ "A project is made of sections: Moodboard, Storyboard, Colour Palette, Typography and Mind Map. Add one here (Ctrl+T). Drag sections to reorder them, double-click one to rename it.": [
+  "Un projet est fait de sections : Moodboard, Storyboard, Palette de couleurs, Typographie et Carte mentale. Ajoutez-en une ici (Ctrl+T). Faites glisser les sections pour les réordonner, double-clic pour renommer.",
+  "Un proyecto se compone de secciones: Moodboard, Storyboard, Paleta de colores, Tipografía y Mapa mental. Añade una aquí (Ctrl+T). Arrastra las secciones para reordenarlas, doble clic para renombrar.",
+  "Ein Projekt besteht aus Abschnitten: Moodboard, Storyboard, Farbpalette, Typografie und Mindmap. Füge hier einen hinzu (Ctrl+T). Ziehe Abschnitte zum Umordnen, Doppelklick zum Umbenennen.",
+  "Un progetto è fatto di sezioni: Moodboard, Storyboard, Palette colori, Tipografia e Mappa mentale. Aggiungine una qui (Ctrl+T). Trascina le sezioni per riordinarle, doppio clic per rinominarle."
+ ],
+ "Each project has its own notes. Click to open them next to your boards (⇧⌘N). ⌥⌘N writes a new note.": [
+  "Chaque projet a ses propres notes. Cliquez pour les ouvrir à côté de vos planches (⇧⌘N). ⌥⌘N écrit une nouvelle note.",
+  "Cada proyecto tiene sus propias notas. Haz clic para abrirlas junto a tus tableros (⇧⌘N). ⌥⌘N crea una nota nueva.",
+  "Jedes Projekt hat eigene Notizen. Klicke, um sie neben deinen Boards zu öffnen (⇧⌘N). ⌥⌘N schreibt eine neue Notiz.",
+  "Ogni progetto ha le sue note. Fai clic per aprirle accanto alle tavole (⇧⌘N). ⌥⌘N scrive una nuova nota."
+ ],
+ "Each project has its own notes. Click to open them next to your boards (Ctrl+Shift+N). Ctrl+Alt+N writes a new note.": [
+  "Chaque projet a ses propres notes. Cliquez pour les ouvrir à côté de vos planches (Ctrl+Maj+N). Ctrl+Alt+N écrit une nouvelle note.",
+  "Cada proyecto tiene sus propias notas. Haz clic para abrirlas junto a tus tableros (Ctrl+Shift+N). Ctrl+Alt+N crea una nota nueva.",
+  "Jedes Projekt hat eigene Notizen. Klicke, um sie neben deinen Boards zu öffnen (Ctrl+Shift+N). Ctrl+Alt+N schreibt eine neue Notiz.",
+  "Ogni progetto ha le sue note. Fai clic per aprirle accanto alle tavole (Ctrl+Shift+N). Ctrl+Alt+N scrive una nuova nota."
+ ],
+ "Find tags, descriptions, text and sources in all your projects at once (⌘F).": [
+  "Cherchez dans les tags, descriptions, textes et sources de tous vos projets à la fois (⌘F).",
+  "Busca etiquetas, descripciones, textos y fuentes en todos tus proyectos a la vez (⌘F).",
+  "Suche Tags, Beschreibungen, Texte und Quellen in allen Projekten zugleich (⌘F).",
+  "Cerca tag, descrizioni, testi e fonti in tutti i progetti insieme (⌘F)."
+ ],
+ "Find tags, descriptions, text and sources in all your projects at once (Ctrl+F).": [
+  "Cherchez dans les tags, descriptions, textes et sources de tous vos projets à la fois (Ctrl+F).",
+  "Busca etiquetas, descripciones, textos y fuentes en todos tus proyectos a la vez (Ctrl+F).",
+  "Suche Tags, Beschreibungen, Texte und Quellen in allen Projekten zugleich (Ctrl+F).",
+  "Cerca tag, descrizioni, testi e fonti in tutti i progetti insieme (Ctrl+F)."
+ ],
+ "The pin keeps Frames above other apps (⌥⌘P). The slider makes the window see-through, to compare or trace while you work in another app.": [
+  "L’épingle garde Frames devant les autres apps (⌥⌘P). Le curseur rend la fenêtre transparente, pour comparer ou décalquer pendant que vous travaillez dans une autre app.",
+  "La chincheta mantiene Frames encima de otras apps (⌥⌘P). El regulador hace la ventana transparente, para comparar o calcar mientras trabajas en otra app.",
+  "Die Nadel hält Frames über anderen Apps (⌥⌘P). Der Regler macht das Fenster durchsichtig, um zu vergleichen oder abzupausen, während du in einer anderen App arbeitest.",
+  "La puntina tiene Frames sopra le altre app (⌥⌘P). Il cursore rende la finestra trasparente, per confrontare o ricalcare mentre lavori in un’altra app."
+ ],
+ "The pin keeps Frames above other apps (Ctrl+Alt+P). The slider makes the window see-through, to compare or trace while you work in another app.": [
+  "L’épingle garde Frames devant les autres apps (Ctrl+Alt+P). Le curseur rend la fenêtre transparente, pour comparer ou décalquer pendant que vous travaillez dans une autre app.",
+  "La chincheta mantiene Frames encima de otras apps (Ctrl+Alt+P). El regulador hace la ventana transparente, para comparar o calcar mientras trabajas en otra app.",
+  "Die Nadel hält Frames über anderen Apps (Ctrl+Alt+P). Der Regler macht das Fenster durchsichtig, um zu vergleichen oder abzupausen, während du in einer anderen App arbeitest.",
+  "La puntina tiene Frames sopra le altre app (Ctrl+Alt+P). Il cursore rende la finestra trasparente, per confrontare o ricalcare mentre lavori in un’altra app."
+ ],
+ "Each tab is a saved layout of areas. Switch with ⌘1, ⌘2… The + makes a new preset from the current layout. Double-click a tab to rename it, drag it to reorder.": [
+  "Chaque onglet est une disposition de zones enregistrée. Passez de l’une à l’autre avec ⌘1, ⌘2… Le + crée une disposition à partir de l’actuelle. Double-clic sur un onglet pour le renommer, faites-le glisser pour le déplacer.",
+  "Cada pestaña es una disposición de áreas guardada. Cambia con ⌘1, ⌘2… El + crea una disposición a partir de la actual. Doble clic en una pestaña para renombrarla, arrástrala para reordenarla.",
+  "Jeder Tab ist ein gespeichertes Layout aus Bereichen. Wechsle mit ⌘1, ⌘2… Das + macht aus dem aktuellen Layout ein neues. Doppelklicke einen Tab zum Umbenennen, ziehe ihn zum Umordnen.",
+  "Ogni scheda è un layout di aree salvato. Passa dall’uno all’altro con ⌘1, ⌘2… Il + crea un layout da quello attuale. Doppio clic su una scheda per rinominarla, trascinala per riordinarla."
+ ],
+ "Each tab is a saved layout of areas. Switch with Ctrl+1, Ctrl+2… The + makes a new preset from the current layout. Double-click a tab to rename it, drag it to reorder.": [
+  "Chaque onglet est une disposition de zones enregistrée. Passez de l’une à l’autre avec Ctrl+1, Ctrl+2… Le + crée une disposition à partir de l’actuelle. Double-clic sur un onglet pour le renommer, faites-le glisser pour le déplacer.",
+  "Cada pestaña es una disposición de áreas guardada. Cambia con Ctrl+1, Ctrl+2… El + crea una disposición a partir de la actual. Doble clic en una pestaña para renombrarla, arrástrala para reordenarla.",
+  "Jeder Tab ist ein gespeichertes Layout aus Bereichen. Wechsle mit Ctrl+1, Ctrl+2… Das + macht aus dem aktuellen Layout ein neues. Doppelklicke einen Tab zum Umbenennen, ziehe ihn zum Umordnen.",
+  "Ogni scheda è un layout di aree salvato. Passa dall’uno all’altro con Ctrl+1, Ctrl+2… Il + crea un layout da quello attuale. Doppio clic su una scheda per rinominarla, trascinala per riordinarla."
+ ],
+ "The window is split into areas. The menu at the top left of an area picks what it shows: any board, the notes or Research. Point at an area to split it, enlarge it or close it. Drag the gap between two areas to resize them.": [
+  "La fenêtre est découpée en zones. Le menu en haut à gauche d’une zone choisit ce qu’elle montre : une planche, les notes ou Recherche. Survolez une zone pour la diviser, l’agrandir ou la fermer. Faites glisser l’espace entre deux zones pour les redimensionner.",
+  "La ventana se divide en áreas. El menú arriba a la izquierda de un área elige qué muestra: un tablero, las notas o Investigación. Pasa el puntero por un área para dividirla, ampliarla o cerrarla. Arrastra el hueco entre dos áreas para cambiar su tamaño.",
+  "Das Fenster ist in Bereiche geteilt. Das Menü oben links in einem Bereich wählt, was er zeigt: ein Board, die Notizen oder Recherche. Zeige auf einen Bereich, um ihn zu teilen, zu vergrößern oder zu schließen. Ziehe den Spalt zwischen zwei Bereichen, um ihre Größe zu ändern.",
+  "La finestra è divisa in aree. Il menu in alto a sinistra di un’area sceglie cosa mostra: una tavola, le note o Ricerca. Passa sopra un’area per dividerla, ingrandirla o chiuderla. Trascina lo spazio tra due aree per ridimensionarle."
+ ],
+ "Drop or paste images, videos, GIFs and links onto a board. Each kind of board has its own tools along its top, such as export. ⌘↩ presents the storyboard, ⌘E exports the section.": [
+  "Déposez ou collez images, vidéos, GIF et liens sur une planche. Chaque type de planche a ses outils en haut, comme l’export. ⌘↩ présente le storyboard, ⌘E exporte la section.",
+  "Suelta o pega imágenes, vídeos, GIF y enlaces en un tablero. Cada tipo de tablero tiene sus herramientas arriba, como exportar. ⌘↩ presenta el storyboard, ⌘E exporta la sección.",
+  "Lege Bilder, Videos, GIFs und Links auf einem Board ab oder füge sie ein. Jede Board-Art hat oben eigene Werkzeuge, etwa Export. ⌘↩ präsentiert das Storyboard, ⌘E exportiert den Abschnitt.",
+  "Trascina o incolla immagini, video, GIF e link su una tavola. Ogni tipo di tavola ha i suoi strumenti in alto, come l’esportazione. ⌘↩ presenta lo storyboard, ⌘E esporta la sezione."
+ ],
+ "Drop or paste images, videos, GIFs and links onto a board. Each kind of board has its own tools along its top, such as export. Ctrl+Enter presents the storyboard, Ctrl+E exports the section.": [
+  "Déposez ou collez images, vidéos, GIF et liens sur une planche. Chaque type de planche a ses outils en haut, comme l’export. Ctrl+Entrée présente le storyboard, Ctrl+E exporte la section.",
+  "Suelta o pega imágenes, vídeos, GIF y enlaces en un tablero. Cada tipo de tablero tiene sus herramientas arriba, como exportar. Ctrl+Intro presenta el storyboard, Ctrl+E exporta la sección.",
+  "Lege Bilder, Videos, GIFs und Links auf einem Board ab oder füge sie ein. Jede Board-Art hat oben eigene Werkzeuge, etwa Export. Strg+Enter präsentiert das Storyboard, Strg+E exportiert den Abschnitt.",
+  "Trascina o incolla immagini, video, GIF e link su una tavola. Ogni tipo di tavola ha i suoi strumenti in alto, come l’esportazione. Ctrl+Intro presenta lo storyboard, Ctrl+E esporta la sezione."
+ ],
+ "Research is a browser inside Frames, with Are.na, Pinterest, YouTube and your own favourite sites. Drag what you find straight onto a board. Show or hide it with ⇧⌘A, or pick it in an area’s menu.": [
+  "Recherche est un navigateur dans Frames, avec Are.na, Pinterest, YouTube et vos propres sites favoris. Faites glisser ce que vous trouvez directement sur une planche. Affichez-le ou masquez-le avec ⇧⌘A, ou choisissez-le dans le menu d’une zone.",
+  "Investigación es un navegador dentro de Frames, con Are.na, Pinterest, YouTube y tus sitios favoritos. Arrastra lo que encuentres directamente a un tablero. Muéstralo u ocúltalo con ⇧⌘A, o elígelo en el menú de un área.",
+  "Recherche ist ein Browser in Frames, mit Are.na, Pinterest, YouTube und deinen eigenen Lieblingsseiten. Ziehe Fundstücke direkt auf ein Board. Ein- und ausblenden mit ⇧⌘A, oder im Menü eines Bereichs wählen.",
+  "Ricerca è un browser dentro Frames, con Are.na, Pinterest, YouTube e i tuoi siti preferiti. Trascina ciò che trovi direttamente su una tavola. Mostralo o nascondilo con ⇧⌘A, oppure sceglilo nel menu di un’area."
+ ],
+ "Research is a browser inside Frames, with Are.na, Pinterest, YouTube and your own favourite sites. Drag what you find straight onto a board. Show or hide it with Ctrl+Shift+A, or pick it in an area’s menu.": [
+  "Recherche est un navigateur dans Frames, avec Are.na, Pinterest, YouTube et vos propres sites favoris. Faites glisser ce que vous trouvez directement sur une planche. Affichez-le ou masquez-le avec Ctrl+Maj+A, ou choisissez-le dans le menu d’une zone.",
+  "Investigación es un navegador dentro de Frames, con Are.na, Pinterest, YouTube y tus sitios favoritos. Arrastra lo que encuentres directamente a un tablero. Muéstralo u ocúltalo con Ctrl+Shift+A, o elígelo en el menú de un área.",
+  "Recherche ist ein Browser in Frames, mit Are.na, Pinterest, YouTube und deinen eigenen Lieblingsseiten. Ziehe Fundstücke direkt auf ein Board. Ein- und ausblenden mit Strg+Umschalt+A, oder im Menü eines Bereichs wählen.",
+  "Ricerca è un browser dentro Frames, con Are.na, Pinterest, YouTube e i tuoi siti preferiti. Trascina ciò che trovi direttamente su una tavola. Mostralo o nascondilo con Ctrl+Shift+A, oppure sceglilo nel menu di un’area."
+ ],
+ "Theme, accent colour, background picture, language, updates and storage. An orange dot here means a new version is ready.": [
+  "Thème, couleur d’accent, image de fond, langue, mises à jour et stockage. Un point orange ici signale qu’une nouvelle version est prête.",
+  "Tema, color de acento, imagen de fondo, idioma, actualizaciones y almacenamiento. Un punto naranja aquí indica que hay una versión nueva lista.",
+  "Design, Akzentfarbe, Hintergrundbild, Sprache, Updates und Speicher. Ein orangefarbener Punkt hier heißt: Eine neue Version ist bereit.",
+  "Tema, colore d’accento, immagine di sfondo, lingua, aggiornamenti e archiviazione. Un punto arancione qui indica che una nuova versione è pronta."
+ ],
+ "See this tour again any time from Help ▸ Show Tour, or from Settings.": [
+  "Revoyez cette visite quand vous voulez depuis Aide ▸ Afficher la visite, ou depuis les Réglages.",
+  "Vuelve a ver esta visita cuando quieras desde Ayuda ▸ Mostrar la visita, o desde Ajustes.",
+  "Diesen Rundgang jederzeit wieder über Hilfe ▸ Tour anzeigen oder in den Einstellungen.",
+  "Rivedi questo tour quando vuoi da Aiuto ▸ Mostra il tour, oppure dalle Impostazioni."
+ ],
+ "Pick several frames": [
+  "Choisir plusieurs vignettes",
+  "Elegir varios fotogramas",
+  "Mehrere Bilder auswählen",
+  "Scegli più fotogrammi"
+ ],
+ "Remove {0} Frames": [
+  "Retirer {0} vignettes",
+  "Quitar {0} fotogramas",
+  "{0} Bilder entfernen",
+  "Rimuovi {0} fotogrammi"
+ ],
+ "Save as Markdown…": [
+  "Enregistrer en Markdown…",
+  "Guardar como Markdown…",
+  "Als Markdown sichern…",
+  "Salva come Markdown…"
+ ],
+ "Saved": [
+  "Enregistré",
+  "Guardado",
+  "Gesichert",
+  "Salvato"
+ ],
+ "Copy All Colours": [
+  "Copier toutes les couleurs",
+  "Copiar todos los colores",
+  "Alle Farben kopieren",
+  "Copia tutti i colori"
+ ],
+ "Copy as CSS": [
+  "Copier en CSS",
+  "Copiar como CSS",
+  "Als CSS kopieren",
+  "Copia come CSS"
+ ],
+ "Open in Your Browser": [
+  "Ouvrir dans votre navigateur",
+  "Abrir en tu navegador",
+  "In deinem Browser öffnen",
+  "Apri nel tuo browser"
+ ],
+ "This part of Frames could not be shown.": [
+  "Cette partie de Frames n’a pas pu être affichée.",
+  "Esta parte de Frames no se pudo mostrar.",
+  "Dieser Teil von Frames konnte nicht angezeigt werden.",
+  "Questa parte di Frames non può essere mostrata."
+ ],
+ "Your work is saved. Send this message to whoever helps you with Frames:": [
+  "Votre travail est enregistré. Envoyez ce message à la personne qui vous aide avec Frames :",
+  "Tu trabajo está guardado. Envía este mensaje a quien te ayuda con Frames:",
+  "Deine Arbeit ist gesichert. Schick diese Meldung an die Person, die dir bei Frames hilft:",
+  "Il tuo lavoro è salvato. Invia questo messaggio a chi ti aiuta con Frames:"
+ ],
+ "Copy": [
+  "Copier",
+  "Copiar",
+  "Kopieren",
+  "Copia"
+ ],
+ "Show Another Section": [
+  "Afficher une autre section",
+  "Mostrar otra sección",
+  "Anderen Abschnitt zeigen",
+  "Mostra un’altra sezione"
+ ],
+ "Frames stopped drawing its window.": [
+  "Frames a cessé d’afficher sa fenêtre.",
+  "Frames dejó de dibujar su ventana.",
+  "Frames zeichnet sein Fenster nicht mehr.",
+  "Frames ha smesso di disegnare la sua finestra."
  ]
 }

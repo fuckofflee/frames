@@ -1,7 +1,8 @@
 import {
   AssetRef, CanvasItem, FontSpecimen, Moodboard, Point, Rect, Size, Storyboard, Stroke, UUID, Viewport,
-  Library, aspectRatio, aspectValue, boardRemove, fontScaleRange, moodboardOf, parseHex, storyboardOf, textPoints, uuid, StoryboardFrame,
+  Library, aspectRatio, aspectValue, boardRemove, fontScaleRange, moodboardOf, parseHex, storyboardOf, textPoints, uuid, StoryboardFrame, BoardSection, MindLink,
 } from './model'
+import { isMindMap, layoutMindMap, link, parentOf, place as placeUnder, pruneMindMap } from './mindmap'
 
 // MARK: Rectangles
 
@@ -96,7 +97,13 @@ export function placement(assets: AssetRef[], centre: Point, longSide = 300, gap
 
 export const scaleRange: [number, number] = [0.1, 4]
 /** Between the stored viewport (as both apps save it) and one measured from the top-left of a view of `size`. */
-export const onScreen = (v: Viewport, size: Size): Viewport => ({ offset: [v.offset[0] + size[0] / 2, v.offset[1] + size[1] / 2], scale: v.scale })
+/** A saved view on screen. A broken one (from an old or synced library) shows the board at its actual size rather than freezing the window. */
+export const onScreen = (v: Viewport, size: Size): Viewport => {
+  const ok = (n: unknown): n is number => typeof n === 'number' && Number.isFinite(n)
+  const scale = ok(v?.scale) && v.scale > 0 ? Math.min(Math.max(v.scale, scaleRange[0]), scaleRange[1]) : 1
+  const [x, y] = Array.isArray(v?.offset) && ok(v.offset[0]) && ok(v.offset[1]) ? v.offset : [0, 0]
+  return { offset: [x + size[0] / 2, y + size[1] / 2], scale }
+}
 export const toStored = (v: Viewport, size: Size): Viewport => ({ offset: [v.offset[0] - size[0] / 2, v.offset[1] - size[1] / 2], scale: v.scale })
 export const toCanvas = (v: Viewport, p: Point): Point => [(p[0] - v.offset[0]) / v.scale, (p[1] - v.offset[1]) / v.scale]
 export const toScreen = (v: Viewport, r: Rect): Rect => rect(rx(r) * v.scale + v.offset[0], ry(r) * v.scale + v.offset[1], rw(r) * v.scale, rh(r) * v.scale)
@@ -105,9 +112,10 @@ export function zoomed(v: Viewport, scale: number, anchor: Point): Viewport {
   const p = toCanvas(v, anchor)
   return { offset: [anchor[0] - p[0] * s, anchor[1] - p[1] * s], scale: s }
 }
-export function fitting(content: Rect, size: Size, padding = 60): Viewport {
+/** The view that shows `content` whole, never zoomed in past `most`. */
+export function fitting(content: Rect, size: Size, padding = 60, most = 1): Viewport {
   if (rw(content) <= 0 || rh(content) <= 0) return { offset: [0, 0], scale: 1 }
-  const s = Math.max(Math.min((size[0] - padding * 2) / rw(content), (size[1] - padding * 2) / rh(content), 1), scaleRange[0])
+  const s = Math.max(Math.min((size[0] - padding * 2) / rw(content), (size[1] - padding * 2) / rh(content), most, scaleRange[1]), scaleRange[0])
   return { offset: [size[0] / 2 - midX(content) * s, size[1] / 2 - midY(content) * s], scale: s }
 }
 
@@ -134,9 +142,43 @@ export function textHeight(text: string, points: number, width: number, measure?
 // MARK: Moodboard operations
 
 export const updateItem = (m: Moodboard, id: UUID, change: (i: CanvasItem) => void) => { const i = m.items.find(x => x.id === id); if (i) change(i) }
-export const removeItems = (m: Moodboard, ids: Set<UUID>) => { m.items = m.items.filter(i => !ids.has(i.id)) }
+export const removeItems = (m: Moodboard, ids: Set<UUID>) => { m.items = m.items.filter(i => !ids.has(i.id)); pruneMindMap(m) }
 export const bringToFront = (m: Moodboard, ids: Set<UUID>) => { m.items = [...m.items.filter(i => !ids.has(i.id)), ...m.items.filter(i => ids.has(i.id))] }
 export const sendToBack = (m: Moodboard, ids: Set<UUID>) => { m.items = [...m.items.filter(i => ids.has(i.id)), ...m.items.filter(i => !ids.has(i.id))] }
+/** Moves each of these up one layer: just above the next item over it that it overlaps, so every press shows. */
+export function bringForward(m: Moodboard, ids: Set<UUID>): boolean {
+  const items = [...m.items]
+  let moved = false
+  for (let i = items.length - 1; i >= 0; i--) {
+    if (!ids.has(items[i].id)) continue
+    const b = itemBounds(items[i])
+    let j = i + 1
+    while (j < items.length && (ids.has(items[j].id) || !intersects(itemBounds(items[j]), b))) j++
+    if (j === items.length) continue
+    const [item] = items.splice(i, 1)
+    items.splice(j, 0, item)
+    moved = true
+  }
+  if (moved) m.items = items
+  return moved
+}
+/** Moves each of these down one layer: just under the next item below it that it overlaps. */
+export function sendBackward(m: Moodboard, ids: Set<UUID>): boolean {
+  const items = [...m.items]
+  let moved = false
+  for (let i = 0; i < items.length; i++) {
+    if (!ids.has(items[i].id)) continue
+    const b = itemBounds(items[i])
+    let j = i - 1
+    while (j >= 0 && (ids.has(items[j].id) || !intersects(itemBounds(items[j]), b))) j--
+    if (j < 0) continue
+    const [item] = items.splice(i, 1)
+    items.splice(j, 0, item)
+    moved = true
+  }
+  if (moved) m.items = items
+  return moved
+}
 export function expandGroups(m: Moodboard, ids: Set<UUID>): Set<UUID> {
   const groups = new Set(m.items.filter(i => ids.has(i.id) && i.groupID).map(i => i.groupID))
   return new Set([...ids, ...m.items.filter(i => i.groupID && groups.has(i.groupID)).map(i => i.id)])
@@ -149,6 +191,7 @@ export function group(m: Moodboard, ids: Set<UUID>) {
 export function ungroup(m: Moodboard, ids: Set<UUID>) {
   const all = expandGroups(m, ids)
   for (const i of m.items) if (all.has(i.id)) delete i.groupID
+  pruneMindMap(m)
 }
 export type Alignment = 'left' | 'centerX' | 'right' | 'top' | 'centerY' | 'bottom'
 export function align(m: Moodboard, ids: Set<UUID>, edge: Alignment) {
@@ -381,25 +424,55 @@ export { parseHex }
 
 export interface SectionAddress { project: UUID; section: UUID }
 
+/** Where elements dropped on another section land: before a storyboard frame, or centred on a canvas point (hung from `parent` on a mind map). */
+export type TransferSpot = { index: number } | { point: Point; parent?: UUID }
+
 /** Copies or moves frames or canvas items, converting between the two kinds. Returns how many arrived. */
-export function transfer(lib: Library, ids: Set<UUID>, from: SectionAddress, to: SectionAddress, move: boolean): number {
+export function transfer(lib: Library, ids: Set<UUID>, from: SectionAddress, to: SectionAddress, move: boolean, spot?: TransferSpot): number {
   const at = (a: SectionAddress) => lib.projects.find(p => p.id === a.project)?.sections.find(s => s.id === a.section)
   const source = at(from), target = at(to)
   if (!source || !target || source === target) return 0
-  const frames = storyboardOf(source)?.frames.filter(f => ids.has(f.id)) ?? []
-  const items = moodboardOf(source)?.items.filter(i => ids.has(i.id)) ?? []
+  const arrived = placeElements(target, elementsOf(source, ids), spot)
+  if (move) {
+    const b = storyboardOf(source), m = moodboardOf(source)
+    if (b) boardRemove(b, arrived)
+    if (m) removeItems(m, arrived)
+  }
+  return arrived.size
+}
+
+/** Frames or canvas items taken from a section, with the branches between them: what is copied. */
+export interface Elements { frames: StoryboardFrame[]; items: CanvasItem[]; links: MindLink[] }
+
+export function elementsOf(section: BoardSection, ids: Set<UUID>): Elements {
+  const items = moodboardOf(section)?.items.filter(i => ids.has(i.id)) ?? []
+  return {
+    frames: structuredClone(storyboardOf(section)?.frames.filter(f => ids.has(f.id)) ?? []),
+    items: structuredClone(items),
+    links: structuredClone(moodboardOf(section)?.links?.filter(l => ids.has(l.parent) && ids.has(l.child)) ?? []),
+  }
+}
+
+/** Adds copies of elements to a section, converting between frames and canvas items.
+ *  Returns the ids, among the elements, of those that arrived. */
+export function placeElements(target: BoardSection, { frames, items, links }: Elements, spot?: TransferSpot): Set<UUID> {
   const arrived = new Set<UUID>()
   const board = storyboardOf(target), mood = moodboardOf(target)
   if (board) {
-    for (const f of frames) { const copy = { ...structuredClone(f), id: uuid() }; delete copy.scene; board.frames.push(copy); arrived.add(f.id) }
+    const added: StoryboardFrame[] = []
+    for (const f of frames) { const copy = { ...structuredClone(f), id: uuid() }; delete copy.scene; added.push(copy); arrived.add(f.id) }
     for (const i of items) {
       const asset = itemAsset(i)
       if (!asset) continue
-      board.frames.push({ ...frameFromAsset(structuredClone(asset)), note: i.note })
+      added.push({ ...frameFromAsset(structuredClone(asset)), note: i.note })
       arrived.add(i.id)
     }
+    const at = spot && 'index' in spot ? Math.min(Math.max(spot.index, 0), board.frames.length) : board.frames.length
+    board.frames.splice(at, 0, ...added)
   } else if (mood) {
-    const spots = placement(frames.map(f => f.asset), openSpot(mood))
+    const before = new Set(mood.items.map(i => i.id))
+    const center: Point = spot && 'point' in spot ? spot.point : openSpot(mood)
+    const spots = placement(frames.map(f => f.asset), center)
     frames.forEach((f, k) => {
       const r = spots[k]
       const picture: CanvasItem = { id: uuid(), content: { image: { _0: structuredClone(f.asset) } }, frame: r, note: f.note }
@@ -413,14 +486,30 @@ export function transfer(lib: Library, ids: Set<UUID>, from: SectionAddress, to:
       arrived.add(f.id)
     })
     const groups = new Map<UUID, UUID>()
-    for (const i of items) { mood.items.push(duplicateItem(i, groups)); arrived.add(i.id) }
-  } else return 0
-  if (move) {
-    const b = storyboardOf(source), m = moodboardOf(source)
-    if (b) boardRemove(b, arrived)
-    if (m) removeItems(m, arrived)
+    // Items keep their arrangement, centred where they are dropped.
+    const box = items.length ? unionRects(items.map(i => i.frame)) : undefined
+    const dx = spot && box ? center[0] - midX(box) : 0, dy = spot && box ? center[1] - midY(box) : 0
+    const renamed = new Map<UUID, UUID>()
+    for (const i of items) {
+      const copy = duplicateItem(i, groups)
+      copy.frame = offsetRect(copy.frame, dx, dy)
+      renamed.set(i.id, copy.id)
+      mood.items.push(copy); arrived.add(i.id)
+    }
+    if (isMindMap(mood)) {
+      // Branches between items that came together stay.
+      for (const l of links) {
+        const p = renamed.get(l.parent), c = renamed.get(l.child)
+        if (p && c) (mood.links ??= []).push({ parent: p, child: c })
+      }
+      const parent = spot && 'point' in spot ? spot.parent : undefined
+      if (parent) {
+        for (const i of mood.items) if (!before.has(i.id) && parentOf(mood, i.id) === undefined && link(mood, i.id, parent)) placeUnder(mood, i.id, parent)
+        layoutMindMap(mood)
+      }
+    }
   }
-  return arrived.size
+  return arrived
 }
 
 /** A copy with a new identifier; items copied together stay grouped with each other. */

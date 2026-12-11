@@ -2,7 +2,7 @@ import { useSyncExternalStore } from 'react'
 import { sameAddress } from '../shared/web'
 
 export interface Settings {
-  theme: 'system' | 'light' | 'dark'
+  theme: 'system' | 'light' | 'dark' | 'black' // black: dark on pure black, as on the Mac
   accent: string // "#RRGGBB", or "" to follow the Windows accent colour
   showTabs: boolean
   background: string // file name in the data folder, or ""
@@ -11,15 +11,20 @@ export interface Settings {
   browseWidth: number
   browseExpanded: boolean
   browseSite: string
+  browseTabs: string[] // the sites open as tabs in the browse panel, in order
   sidebarHidden: boolean
   arenaShowsWebsite: boolean
   language: string // "system" or a code such as "fr"
   autoUpdate: boolean // look for a newer Frames when it starts
+  floats: boolean // keep the window above other apps
+  opacity: number // how see-through the window is, 0.2 to 1, pinned or not
+  tourSeen: boolean // the first-launch tour was shown
 }
 const defaults: Settings = {
   theme: 'system', accent: '', showTabs: true, background: '', dim: 0.35,
-  showsBrowser: false, browseWidth: 440, browseExpanded: false, browseSite: 'arena', sidebarHidden: false,
-  arenaShowsWebsite: true, language: 'system', autoUpdate: true,
+  showsBrowser: false, browseWidth: 440, browseExpanded: false, browseSite: 'arena', browseTabs: [], sidebarHidden: false,
+  arenaShowsWebsite: true, language: 'system', autoUpdate: true, floats: false, opacity: 1,
+  tourSeen: false,
 }
 let current: Settings = { ...defaults, ...JSON.parse(localStorage.getItem('frames.settings') ?? '{}') }
 const listeners = new Set<() => void>()

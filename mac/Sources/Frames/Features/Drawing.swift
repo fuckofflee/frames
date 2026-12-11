@@ -101,8 +101,7 @@ struct DrawBar: View {
         }
         .font(.system(size: 13))
         .padding(10)
-        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12))
-        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Theme.hairline))
+        .glassSurface(in: Theme.rounded(Theme.Radius.medium))
         .fixedSize()
         .padding(12)
     }

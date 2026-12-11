@@ -1,0 +1,14 @@
+{
+  "pins" : [
+    {
+      "identity" : "jxl-coder-swift",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/awxkee/jxl-coder-swift",
+      "state" : {
+        "revision" : "664ea7c962f531ab1d7059d39b67f31e2b3c94f1",
+        "version" : "2.0.1"
+      }
+    }
+  ],
+  "version" : 2
+}

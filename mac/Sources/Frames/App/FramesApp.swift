@@ -4,7 +4,8 @@ import FramesCore
 @main
 struct FramesApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var delegate
-    @State private var store = LibraryStore()
+    @State private var store = LibraryStore(compressesImages: { ImageCompressor.isEnabled },
+                                                keepsPreviews: { ImageCompressor.keepsPreviews })
 
     var body: some Scene {
         Window("Frames", id: "main") {
@@ -23,9 +24,18 @@ struct FramesApp: App {
             CommandGroup(replacing: .newItem) {
                 Button("New Project") { store.createProject() }
                     .keyboardShortcut("n")
-                Button("New Section") { store.createSection() }
+                Button("New Section") { if let id = store.createSection() { AreaStore.shared.reveal(id) } }
                     .keyboardShortcut("t")
                     .disabled(store.library.selectedProject == nil)
+                Button("New Note") {
+                    guard let projectID = store.library.selectedProjectID else { return }
+                    var id: UUID?
+                    store.editNotes(in: projectID) { id = $0.addNote() }
+                    withAnimation(.snappy(duration: 0.22)) { AreaStore.shared.showNotes() }
+                    store.openNote = id
+                }
+                .keyboardShortcut("n", modifiers: [.command, .option])
+                .disabled(store.library.selectedProject == nil)
             }
             CommandGroup(after: .newItem) {
                 Divider()
@@ -65,17 +75,29 @@ struct FramesApp: App {
                 .keyboardShortcut("z", modifiers: [.command, .shift])
             }
             SidebarCommands()
+            CommandGroup(after: .help) {
+                Button("Show Tour") { Tour.shared.start() }
+                Button("Keyboard Shortcuts") { store.showsShortcuts = true }
+                    .keyboardShortcut("/")
+            }
             CommandGroup(after: .sidebar) {
-                Button("Show or Hide Browser") {
-                    let defaults = UserDefaults.standard
-                    defaults.set(!defaults.bool(forKey: "showsArena"), forKey: "showsArena")
-                }
+                Button("Show or Hide Research") { withAnimation(.snappy) { AreaStore.shared.toggleBrowse() } }
                 .keyboardShortcut("a", modifiers: [.command, .shift])
+                Button("Show or Hide Notes") { withAnimation(.snappy) { AreaStore.shared.toggleNotes() } }
+                .keyboardShortcut("n", modifiers: [.command, .shift])
+                Divider()
+                LayoutCommands()
+                Divider()
+                Button("Keep Above Other Apps") {
+                    let defaults = UserDefaults.standard
+                    defaults.set(!defaults.bool(forKey: WindowFloat.floatsKey), forKey: WindowFloat.floatsKey)
+                }
+                .keyboardShortcut("p", modifiers: [.command, .option])
             }
         }
 
         Settings {
-            SettingsView().modifier(Themed())
+            SettingsView().environment(store).modifier(Themed())
         }
     }
 
@@ -131,5 +153,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidResignActive(_ notification: Notification) {
         MainActor.assumeIsolated { store?.flush() }
+    }
+}
+
+/// The layout presets in the View menu: ⌘1 to ⌘9 switch between them.
+private struct LayoutCommands: View {
+    private let areas = AreaStore.shared
+
+    var body: some View {
+        ForEach(Array(areas.presets.prefix(9).enumerated()), id: \.element.id) { index, preset in
+            Toggle(preset.name, isOn: Binding(get: { areas.currentID == preset.id }, set: { _ in areas.select(preset.id) }))
+                .keyboardShortcut(KeyEquivalent(Character(String(index + 1))))
+        }
+        Button("New Layout Preset") { withAnimation(.snappy) { _ = areas.addPreset() } }
     }
 }

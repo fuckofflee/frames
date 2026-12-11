@@ -4,6 +4,8 @@ import FramesCore
 struct RootView: View {
     @Environment(LibraryStore.self) private var store
     @State private var visibility = NavigationSplitViewVisibility.all
+    @AppStorage(WindowFloat.floatsKey) private var floats = false
+    @AppStorage(WindowFloat.opacityKey) private var opacity = 1.0
 
     private func toggleSidebar() {
         withAnimation(.snappy) { visibility = visibility == .detailOnly ? .all : .detailOnly }
@@ -12,12 +14,11 @@ struct RootView: View {
     var body: some View {
         NavigationSplitView(columnVisibility: $visibility) {
             SidebarView(toggleSidebar: toggleSidebar)
-                .navigationSplitViewColumnWidth(min: 170, ideal: 210, max: 300)
+                .navigationSplitViewColumnWidth(min: 200, ideal: 230, max: 300)
         } detail: {
-            BrowseSplit(project: store.library.selectedProject) {
             ZStack {
                 if let project = store.library.selectedProject {
-                    WorkspaceView(project: project, sidebarHidden: visibility == .detailOnly, showSidebar: toggleSidebar)
+                    AreasView(project: project, sidebarHidden: visibility == .detailOnly, showSidebar: toggleSidebar)
                         .id(project.id)
                         .transition(.opacity)
                 } else {
@@ -30,16 +31,24 @@ struct RootView: View {
                 }
             }
             .animation(.easeInOut(duration: 0.18), value: store.library.selectedProjectID)
-            }
+            .toolbar(.hidden, for: .windowToolbar)
             .background { StripBackground().ignoresSafeArea() }
             .navigationTitle(store.library.selectedProject?.name ?? "Frames")
         }
         .background { BackgroundImageView().ignoresSafeArea() }
         .background(WindowChrome())
+        .tourTarget(.window)
+        .background(WindowFloatApplier(floats: floats, opacity: opacity))
         .task {
             // AppKit focuses the first text field at launch; start with nothing being edited.
             try? await Task.sleep(for: .milliseconds(150))
             endTextEditing()
+            try? await Task.sleep(for: .milliseconds(600))
+            Tour.shared.startIfFirstLaunch()
+        }
+        // The tour points at the sidebar, so it must be showing.
+        .onChange(of: Tour.shared.isShowing) { _, showing in
+            if showing && visibility == .detailOnly { withAnimation(.snappy) { visibility = .all } }
         }
         .sheet(isPresented: Binding(get: { store.showsSearch }, set: { store.showsSearch = $0 })) {
             SearchView()
@@ -50,17 +59,20 @@ struct RootView: View {
         .sheet(isPresented: Binding(get: { store.showsRecovery }, set: { store.showsRecovery = $0 })) {
             RecoverySheet()
         }
+        .sheet(isPresented: Binding(get: { store.showsShortcuts }, set: { store.showsShortcuts = $0 })) {
+            ShortcutsSheet()
+        }
         .overlay(alignment: .top) {
             if let notice = store.notice {
                 Text(notice).font(.system(size: 12))
                     .padding(.horizontal, 14).frame(height: 32)
-                    .background(.regularMaterial, in: Capsule())
+                    .glassSurface(in: Capsule())
                     .padding(.top, 8)
                     .transition(.opacity)
             } else if let activity = store.activity {
                 HStack(spacing: 8) { ProgressView().controlSize(.small); Text(activity).font(.system(size: 12)) }
                     .padding(.horizontal, 14).frame(height: 32)
-                    .background(.regularMaterial, in: Capsule())
+                    .glassSurface(in: Capsule())
                     .padding(.top, 8)
             }
         }

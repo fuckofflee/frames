@@ -1,7 +1,9 @@
 import { tr } from '../shared/i18n'
 import { AssetInfo, AssetRef, Library, setInfo } from '../shared/model'
 import { pinterestCandidates } from '../shared/web'
+import { thumbnailCandidates, watchURL, youTubeID, videoTitle, startSeconds } from '../shared/youtube'
 import { announce, edit, warn } from './store'
+import { setStage } from './pending'
 
 export const assetUrl = (fileName: string) => `frames-asset://asset/${encodeURIComponent(fileName)}`
 export const backgroundUrl = (fileName: string) => `frames-asset://background/${encodeURIComponent(fileName)}`
@@ -55,10 +57,14 @@ export async function importFiles(files: File[]): Promise<Imported[]> {
 }
 /** Addresses to try in order, with what is known about where they came from. */
 export interface WebPick { urls: string[]; info?: AssetInfo }
-export async function importWeb(picks: WebPick[]): Promise<Imported[]> {
+/** `pending` is a frame already on a board (pending.ts) that shows how a single import goes. */
+export async function importWeb(picks: WebPick[], pending?: string): Promise<Imported[]> {
   return finish(await Promise.allSettled(picks.map(async pick => {
-    const got = await window.studio.fetchMedia(pick.urls)
-    return { asset: await measure(got.fileName), info: pick.info ?? { source: got.url } }
+    const got = await window.studio.fetchMedia(pick.urls, undefined, pending)
+    if (pending) setStage(pending, { kind: 'storing', size: got.size })
+    const asset = await measure(got.fileName)
+    if (pending) setStage(pending, { kind: 'stored', size: got.size })
+    return { asset, info: pick.info ?? { source: got.url } }
   })))
 }
 
@@ -70,6 +76,8 @@ export const rememberWebDrag = (d: { link: string; image: string; title: string 
 export function webPickFrom(d: { link: string; image: string; title: string }, site: string, page?: string): WebPick | undefined {
   if (!d.image && !d.link) return undefined
   const title = d.title || undefined
+  const video = youTubePick(d.link, d.title) ?? youTubePick(d.image, d.title)
+  if (video) return video
   if (site === 'arena' && d.link && /\/block\/\d+/.test(d.link)) return { urls: [`arena-block:${d.link}`, ...(d.image ? [d.image] : [])], info: { source: d.link, title } }
   const isPin = /pinterest/.test(site) || d.image.includes('pinimg.com')
   if (isPin && d.image) return { urls: pinterestCandidates(d.image), info: { source: /\/pin\//.test(d.link) ? d.link : page, title } }
@@ -77,15 +85,23 @@ export function webPickFrom(d: { link: string; image: string; title: string }, s
   return undefined
 }
 
+/** A YouTube video can't be saved: the board keeps its thumbnail and plays the video in its place. */
+export function youTubePick(link: string, title?: string, seconds?: number): WebPick | undefined {
+  const id = link ? youTubeID(link) : undefined
+  if (!id) return undefined
+  const at = seconds ?? startSeconds(link)
+  return { urls: thumbnailCandidates(id), info: { source: watchURL(id), title: (title && videoTitle(title)) || undefined, video: watchURL(id, at) } }
+}
+
 /** Everything a drop could mean: files, or addresses dragged out of a web page. */
 export async function importDrop(dt: DataTransfer): Promise<Imported[]> {
-  const files = [...dt.files].filter(f => /^(image|video)\//.test(f.type) || /\.(png|jpe?g|gif|webp|bmp|avif|tiff?|heic|mp4|m4v|mov|webm)$/i.test(f.name))
+  const files = [...dt.files].filter(f => /^(image|video)\//.test(f.type) || /\.(png|jpe?g|gif|webp|bmp|avif|jxl|tiff?|heic|mp4|m4v|mov|webm)$/i.test(f.name))
   if (files.length) return importFiles(files)
   const recent = lastWebDrag && Date.now() - lastWebDrag.at < 60_000 ? lastWebDrag : undefined
   lastWebDrag = undefined
   if (recent) { const pick = webPickFrom(recent, recent.site); if (pick) return importWeb([await resolveArena(pick)]) }
   const urls = (dt.getData('text/uri-list') || dt.getData('text/plain')).split(/\r?\n/).filter(u => /^https:\/\//.test(u))
-  if (urls.length) return importWeb(urls.map(u => ({ urls: pinterestCandidates(u), info: { source: u } })))
+  if (urls.length) return importWeb(urls.map(u => youTubePick(u) ?? { urls: pinterestCandidates(u), info: { source: u } }))
   const html = dt.getData('text/html')
   const src = /<img[^>]+src=["']([^"']+)["']/i.exec(html)?.[1]
   if (src?.startsWith('https://')) return importWeb([{ urls: pinterestCandidates(src), info: { source: src } }])

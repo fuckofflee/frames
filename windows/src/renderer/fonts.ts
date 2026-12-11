@@ -38,3 +38,16 @@ export function measureText(text: string, points: number, width: number): number
   probe.textContent = text.endsWith('\n') || text === '' ? text + ' ' : text
   return Math.ceil(probe.getBoundingClientRect().height)
 }
+
+/** A mind map idea is as wide as its text on one line, within limits, as on the Mac. */
+let ruler: CanvasRenderingContext2D | undefined
+export function nodeWidth(text: string, points: number): number {
+  if (!ruler) ruler = document.createElement('canvas').getContext('2d') ?? undefined
+  let longest = 0
+  if (ruler) {
+    const family = getComputedStyle(document.documentElement).getPropertyValue('--font').trim() || 'system-ui, sans-serif'
+    ruler.font = `${points}px ${family}`
+    for (const line of text.split('\n')) longest = Math.max(longest, ruler.measureText(line).width)
+  }
+  return Math.min(Math.max(Math.ceil(longest) + 14, points * 4), 280)
+}

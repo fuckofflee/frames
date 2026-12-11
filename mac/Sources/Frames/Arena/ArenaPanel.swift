@@ -225,7 +225,7 @@ private struct BlockTile: View {
 
     /// Text can only go on a moodboard.
     private var usable: ArenaBlock.Media? {
-        if case .text = block.media, project.selectedSection.isStoryboard { return nil }
+        if case .text = block.media, AreaStore.shared.addTarget(in: project).isStoryboard { return nil }
         return block.media
     }
 
@@ -249,7 +249,7 @@ private struct BlockTile: View {
                     }
                     .buttonStyle(.plain)
                     .padding(4)
-                    .help("Add to \(project.selectedSection.name)")
+                    .help("Add to \(AreaStore.shared.addTarget(in: project).name)")
                 }
             }
             .overlay(alignment: .bottomLeading) {
@@ -280,7 +280,7 @@ private struct BlockTile: View {
         adding = true
         Task {
             defer { adding = false }
-            do { try await ArenaImport.add(block, to: project.selectedSection, in: project.id, store: store) }
+            do { try await ArenaImport.add(block, to: AreaStore.shared.addTarget(in: project), in: project.id, store: store) }
             catch { store.warning = error.localizedDescription }
         }
     }

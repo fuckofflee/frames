@@ -38,6 +38,8 @@ export async function checkForUpdates(win: BrowserWindow | null, manual: boolean
     autoUpdater.autoInstallOnAppQuit = false
     autoUpdater.logger = null
     const found = await autoUpdater.checkForUpdates()
+    // The Settings button shows a dot while a newer version waits.
+    win?.webContents.send('update-available', found?.isUpdateAvailable ? found.updateInfo.version : null)
     if (!found?.isUpdateAvailable) { if (manual) await say(tr('Frames is up to date.'), tr('You have version {0}.', app.getVersion())); return }
     const notes = whatsNew(found.updateInfo.releaseNotes)
     const kept = tr('Your projects and files are kept.')

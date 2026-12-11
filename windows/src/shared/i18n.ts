@@ -11,6 +11,7 @@ export function resolveLanguage(choice: string, system: string): string {
   return code in languages ? code : 'en'
 }
 export function setLanguage(code: string) { column = columns.indexOf(code) }
+export const currentLanguage = () => (column < 0 ? 'en' : columns[column])
 export function tr(text: string, ...args: unknown[]): string {
   const found = column < 0 ? undefined : (table as Record<string, string[]>)[text]?.[column]
   return (found || text).replace(/\{(\d)\}/g, (_, i) => String(args[i]))

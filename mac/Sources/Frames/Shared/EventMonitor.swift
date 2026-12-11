@@ -3,9 +3,14 @@ import AppKit
 import WebKit
 
 enum WorkspaceKey {
-    case delete, escape, paste, selectAll, duplicate, space, group, ungroup
-    case zoomIn, zoomOut, actualSize, fit
+    case delete, escape, copy, cut, paste, selectAll, duplicate, space, group, ungroup
+    /// fit: everything (⌘1 or ⇧1); fitSelection: the selection fills the view (⇧2).
+    case zoomIn, zoomOut, actualSize, fit, fitSelection
     case front, back
+    /// + and - without Command: one layer up or down; `held` while the key is held down.
+    case layerUp(held: Bool), layerDown(held: Bool)
+    /// Tab and Return, used by mind maps to add branches.
+    case tab, enter
     case arrow(dx: CGFloat, dy: CGFloat)
 }
 
@@ -17,6 +22,8 @@ struct WorkspaceEvents: NSViewRepresentable {
     var onScroll: ((CGSize, CGPoint, Bool) -> Void)?
     /// magnification delta, location
     var onMagnify: ((CGFloat, CGPoint) -> Void)?
+    /// Where a right-click landed, just before its menu opens.
+    var onRightClick: ((CGPoint) -> Void)?
 
     func makeNSView(context: Context) -> MonitorView { MonitorView() }
     func updateNSView(_ view: MonitorView, context: Context) { view.handlers = self }
@@ -34,7 +41,7 @@ struct WorkspaceEvents: NSViewRepresentable {
             super.viewDidMoveToWindow()
             stop()
             guard window != nil else { return }
-            monitor = NSEvent.addLocalMonitorForEvents(matching: [.keyDown, .scrollWheel, .magnify, .leftMouseDown]) { [weak self] event in
+            monitor = NSEvent.addLocalMonitorForEvents(matching: [.keyDown, .scrollWheel, .magnify, .leftMouseDown, .rightMouseDown]) { [weak self] event in
                 guard let self, self.handle(event) else { return event }
                 return nil
             }
@@ -57,7 +64,13 @@ struct WorkspaceEvents: NSViewRepresentable {
         private func handle(_ event: NSEvent) -> Bool {
             guard let window, event.window === window, window.attachedSheet == nil, let handlers else { return false }
             if event.type == .leftMouseDown {
+                // A Control-click opens the menu too.
+                if event.modifierFlags.contains(.control) { rightClick(event) }
                 releaseKeyboard(event, in: window)
+                return false
+            }
+            if event.type == .rightMouseDown {
+                rightClick(event)
                 return false
             }
             if event.type == .keyDown {
@@ -81,6 +94,11 @@ struct WorkspaceEvents: NSViewRepresentable {
             return false
         }
 
+        private func rightClick(_ event: NSEvent) {
+            let point = convert(event.locationInWindow, from: nil)
+            if bounds.contains(point) { handlers?.onRightClick?(point) }
+        }
+
         /// A press on the board takes the keyboard back from a website or the address bar,
         /// so Backspace and the arrow keys act on the board, not on whatever was last typed in.
         private func releaseKeyboard(_ event: NSEvent, in window: NSWindow) {
@@ -102,6 +120,11 @@ struct WorkspaceEvents: NSViewRepresentable {
             case 51, 117: return .delete
             case 53: return .escape
             case 49: return .space
+            case 48 where !command: return event.modifierFlags.contains(.shift) ? nil : .tab
+            case 36, 76: return command ? nil : .enter
+            // ⇧1 and ⇧2 by key position, so they work whatever the keyboard layout.
+            case 18 where !command && event.modifierFlags.contains(.shift): return .fit
+            case 19 where !command && event.modifierFlags.contains(.shift): return .fitSelection
             case 123: return .arrow(dx: -step, dy: 0)
             case 124: return .arrow(dx: step, dy: 0)
             case 125: return .arrow(dx: 0, dy: step)
@@ -111,6 +134,8 @@ struct WorkspaceEvents: NSViewRepresentable {
             let character = event.charactersIgnoringModifiers?.lowercased()
             if command {
                 switch character {
+                case "c": return event.modifierFlags.contains(.shift) ? nil : .copy
+                case "x": return event.modifierFlags.contains(.shift) ? nil : .cut
                 case "v": return .paste
                 case "a": return .selectAll
                 case "d": return .duplicate
@@ -125,6 +150,8 @@ struct WorkspaceEvents: NSViewRepresentable {
             switch character {
             case "]": return .front
             case "[": return .back
+            case "+", "=": return .layerUp(held: event.isARepeat)
+            case "-", "_": return .layerDown(held: event.isARepeat)
             default: return nil
             }
         }

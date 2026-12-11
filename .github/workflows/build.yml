@@ -1,4 +1,4 @@
-# Builds both apps on every push, except one that only changes documentation, screenshots or the licence.
+# Builds both apps on every push to fuckofflee/frames and on every pull request, except one that only changes documentation, screenshots or the licence.
 # Pushing a tag such as v1.0.0 always builds, and also publishes them as a download.
 name: Build
 on:
@@ -11,8 +11,10 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+# Pushes to a fork don't build (its pull request does), so forks get no failure emails. Run it by hand from the Actions tab if needed.
 jobs:
   windows:
+    if: github.event_name != 'push' || github.repository == 'fuckofflee/frames'
     runs-on: windows-latest
     defaults: { run: { working-directory: windows } }
     steps:
@@ -41,6 +43,7 @@ jobs:
           if-no-files-found: error
 
   mac:
+    if: github.event_name != 'push' || github.repository == 'fuckofflee/frames'
     runs-on: macos-15
     defaults: { run: { working-directory: mac } }
     steps:

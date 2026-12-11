@@ -35,11 +35,19 @@ public struct ColourPalette: Codable, Equatable, Sendable {
         ColourPalette(categories: [PaletteCategory(name: "Main colours"), PaletteCategory(name: "Accents")])
     }
 
-    public mutating func renewIdentifiers() {
+    /// Returns each old id with its new one.
+    @discardableResult
+    public mutating func renewIdentifiers() -> [UUID: UUID] {
+        var map: [UUID: UUID] = [:]
         for c in categories.indices {
             categories[c].id = UUID()
-            for k in categories[c].colors.indices { categories[c].colors[k].id = UUID() }
+            for k in categories[c].colors.indices {
+                let new = UUID()
+                map[categories[c].colors[k].id] = new
+                categories[c].colors[k].id = new
+            }
         }
+        return map
     }
 
     /// Puts colours in the first category, or the one given.

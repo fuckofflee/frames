@@ -12,6 +12,8 @@ indirect enum MediaSource: Sendable {
     case web(URL)
     /// Several routes to one item, tried in order until one works.
     case anyOf([MediaSource])
+    /// A page with a video that only streams, such as a Pinterest pin: yt-dlp fetches it.
+    case onlineVideo(URL)
     /// A source whose origin is already known.
     case credited(MediaSource, AssetInfo)
 }
@@ -94,21 +96,27 @@ enum MediaImport {
     }
 
     /// Copies images into the library off the main thread.
+    /// `pending` is a frame already on a board (ImportProgress) that shows how the import goes.
     static func add(_ sources: [MediaSource], expected: Int? = nil, store: LibraryStore,
-                    dragTypes: [[String]] = [], then completion: @escaping @MainActor ([AssetRef]) -> Void) {
+                    dragTypes: [[String]] = [], pending: UUID? = nil,
+                    then completion: @escaping @MainActor ([AssetRef]) -> Void) {
         let assets = store.assets
         let expected = expected ?? sources.count
         let arena = ArenaSession.shared.client
+        let report: ImportReport? = pending.map { id in { stage in Task { @MainActor in ImportProgress.shared.update(id, stage) } } }
         Task {
+            defer { if let pending { ImportProgress.shared.finish(pending) } }
             let (imported, problems) = await Task.detached(priority: .userInitiated) {
                 var refs: [(asset: AssetRef, info: AssetInfo?)] = []
                 var problems: [String] = []
                 for source in sources {
-                    do { refs.append(try await resolve(source, assets: assets, arena: arena)) }
+                    do { refs.append(try await resolve(source, assets: assets, arena: arena, report: report)) }
                     catch { problems.append("\(describe(source)): \(error.localizedDescription)") }
                 }
                 return (refs, problems)
             }.value
+            // Long enough to read the size it was stored at.
+            if pending != nil, !imported.isEmpty { try? await Task.sleep(for: .milliseconds(700)) }
             // Credits go in first, so the step that places the files includes them.
             store.navigate { library in
                 for entry in imported { if let info = entry.info { library.setInfo(info, for: entry.asset.fileName) } }
@@ -125,34 +133,67 @@ enum MediaImport {
         }
     }
 
-    private nonisolated static func resolve(_ source: MediaSource, assets: AssetStore,
-                                            arena: ArenaClient) async throws -> (asset: AssetRef, info: AssetInfo?) {
+    private nonisolated static func resolve(_ source: MediaSource, assets: AssetStore, arena: ArenaClient,
+                                            report: ImportReport? = nil) async throws -> (asset: AssetRef, info: AssetInfo?) {
         switch source {
         case .file(let url):
-            return (try await assets.importMedia(at: url), nil)
+            return (try await store(url, in: assets, report: report), nil)
         case .temporary(let url):
             defer { try? FileManager.default.removeItem(at: url) }
-            return (try await assets.importMedia(at: url), nil)
+            return (try await store(url, in: assets, report: report), nil)
+        case .web(let url) where Pinterest.isPin(url):
+            // A pin's own page, such as a video pin dragged with no picture: its video, through yt-dlp.
+            return try await resolve(.onlineVideo(url), assets: assets, arena: arena, report: report)
         case .web(let url):
-            let found = try await arena.mediaFile(for: url)
+            let found = try await arena.mediaFile(for: url, progress: report.map { report in { report(.downloading($0, $1)) } })
             defer { try? FileManager.default.removeItem(at: found.file) }
-            return (try await assets.importMedia(at: found.file), found.info)
+            // It can be downloaded again, so a preview is enough to keep.
+            return (try await store(found.file, in: assets, previewOnly: found.info.original != nil, report: report), found.info)
         case .data(let data):
-            return (try assets.importImage(data: data), nil)
-        case .credited(let inner, let info):
-            return (try await resolve(inner, assets: assets, arena: arena).asset, info)
+            report?(.storing(Int64(data.count), video: false, compressing: assets.compressesImages()))
+            let ref = try assets.importImage(data: data)
+            report?(.stored(storedSize(ref, in: assets)))
+            return (ref, nil)
+        case .onlineVideo(let page):
+            report?(.fetchingVideo)
+            let work = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+            defer { try? FileManager.default.removeItem(at: work) }
+            let file = try await VideoDownload.download(page, into: work)
+            return (try await store(file, in: assets, report: report), AssetInfo(source: page))
+        case .credited(let inner, var info):
+            let result = try await resolve(inner, assets: assets, arena: arena, report: report)
+            info.original = info.original ?? result.info?.original
+            return (result.asset, info)
         case .anyOf(let forms):
             var last: Error = AssetError.notAnImage
             for form in forms {
                 do {
-                    let result = try await resolve(form, assets: assets, arena: arena)
+                    let result = try await resolve(form, assets: assets, arena: arena, report: report)
                     // A picture that arrived beside a web address still came from there.
                     let page = forms.lazy.compactMap { if case .web(let url) = $0 { url } else { nil } }.first
                     return (result.asset, result.info ?? page.map { AssetInfo(source: $0) })
-                } catch { last = error }
+                } catch {
+                    NSLog("[Frames import] %@ failed: %@", describe(form), "\(error)")
+                    last = error
+                }
             }
             throw last
         }
+    }
+
+    /// Copies a file into the library, telling `report` how it goes.
+    private nonisolated static func store(_ file: URL, in assets: AssetStore, previewOnly: Bool = false,
+                                          report: ImportReport?) async throws -> AssetRef {
+        let video = UTType(filenameExtension: file.pathExtension)?.conforms(to: .movie) == true
+        let size = Int64((try? file.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0)
+        report?(.storing(size, video: video, compressing: !video && assets.compressesImages()))
+        let ref = try await assets.importMedia(at: file, previewOnly: previewOnly)
+        report?(.stored(storedSize(ref, in: assets)))
+        return ref
+    }
+
+    private nonisolated static func storedSize(_ ref: AssetRef, in assets: AssetStore) -> Int64 {
+        Int64((try? assets.url(for: ref).resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0)
     }
 
     private nonisolated static func describe(_ source: MediaSource) -> String {
@@ -160,6 +201,7 @@ enum MediaImport {
         case .file(let url): "file \(url.lastPathComponent)"
         case .temporary: "temporary file"
         case .web(let url): "address \(url.absoluteString)"
+        case .onlineVideo(let url): "online video \(url.absoluteString)"
         case .data(let data): "image data (\(data.count) bytes)"
         case .anyOf(let forms): forms.map(describe).joined(separator: " | ")
         case .credited(let inner, _): describe(inner)

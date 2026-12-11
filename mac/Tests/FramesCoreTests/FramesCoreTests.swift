@@ -256,6 +256,22 @@ final class ModelTests: XCTestCase {
         board.sendToBack([first])
         XCTAssertEqual(board.items.first?.id, first)
     }
+
+    /// + and - step past the next overlapping item, skipping ones elsewhere on the board.
+    func testLayerSteps() {
+        var board = Moodboard()
+        let frames = [CGRect(x: 0, y: 0, width: 100, height: 100), CGRect(x: 500, y: 0, width: 100, height: 100),
+                      CGRect(x: 50, y: 10, width: 100, height: 100), CGRect(x: 60, y: 5, width: 100, height: 100)]
+        board.items = frames.map { CanvasItem(content: .image(asset()), frame: $0) }
+        let ids = board.items.map(\.id)
+        XCTAssertTrue(board.bringForward([ids[0]]))
+        XCTAssertEqual(board.items.map(\.id), [ids[1], ids[2], ids[0], ids[3]])
+        board.bringForward([ids[0]])
+        XCTAssertEqual(board.items.map(\.id), [ids[1], ids[2], ids[3], ids[0]])
+        XCTAssertFalse(board.bringForward([ids[0]]))
+        XCTAssertTrue(board.sendBackward([ids[0]]))
+        XCTAssertEqual(board.items.map(\.id), [ids[1], ids[2], ids[0], ids[3]])
+    }
 }
 
 final class GeometryTests: XCTestCase {

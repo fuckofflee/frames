@@ -1,16 +1,31 @@
 import AppKit
+import Observation
 import FramesCore
 
 /// Looks for a newer Frames on GitHub and, if you agree, replaces this app with it and opens it again.
 /// Only the program is replaced. Projects and pictures live in their own folder and are not touched.
 @MainActor
+@Observable
 final class Updater {
     static let shared = Updater()
 
     /// Whether to look for a newer version when Frames starts. On unless switched off in Settings.
     static let automaticKey = "checksForUpdates"
     private static let lastCheckKey = "lastUpdateCheck"
-    private var working = false
+    private static let availableKey = "availableUpdate"
+    @ObservationIgnored private var working = false
+
+    /// The newer version the last check found, so the Settings button can show a dot until it is installed.
+    /// Kept between launches: choosing “Later” leaves the dot on.
+    private(set) var available: AppVersion? {
+        didSet { UserDefaults.standard.set(available?.description, forKey: Self.availableKey) }
+    }
+
+    private init() {
+        let remembered = UserDefaults.standard.string(forKey: Self.availableKey).flatMap(AppVersion.init)
+        // Once that version is installed it is no longer new.
+        available = remembered.flatMap { $0 > Self.currentVersion ? $0 : nil }
+    }
 
     static var currentVersion: AppVersion {
         AppVersion(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "") ?? AppVersion("0")!
@@ -38,7 +53,9 @@ final class Updater {
             let (data, response) = try await URLSession.shared.data(for: request)
             guard (response as? HTTPURLResponse)?.statusCode == 200 else { throw UpdateProblem.unreadable }
             UserDefaults.standard.set(Date().timeIntervalSince1970, forKey: Self.lastCheckKey)
-            guard let update = try UpdateFeed.newerRelease(in: data, than: Self.currentVersion) else {
+            let found = try UpdateFeed.newerRelease(in: data, than: Self.currentVersion)
+            available = found?.version
+            guard let update = found else {
                 if manual { inform(String(localized: "Frames is up to date."), String(localized: "You have version \(Self.currentVersion.description).")) }
                 return
             }

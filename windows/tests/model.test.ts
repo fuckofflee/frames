@@ -6,7 +6,7 @@ import { roundedShape } from '../src/shared/shape'
 import { hexToHsb, hsbToHex } from '../src/shared/colour'
 import { describe, expect, it } from 'vitest'
 import {
-  AssetRef, addProject, addSection, boardInsert, boardMove, boardRemove, deleteSection, edit, emptyLibrary, emptyMoodboard, emptyStoryboard,
+  AssetRef, addProject, addSection, boardInsert, boardMove, boardRemove, boardDuplicate, deleteSection, edit, emptyLibrary, emptyMoodboard, emptyStoryboard,
   kindOf, moodboardOf, newProject, paletteAdd, paletteMove, paletteOf, paletteSlots, parseTags, projectAddToPalette, renewIdentifiers,
   referencedFiles, saveTemplate, scenes, search, setInfo, setTemplate, shotListCSV, timelineIndex, timelineStart, timelineTotal,
   CanvasItem, Library, Storyboard, builtInTemplates, setSections, storyboardOf, uuid, Moodboard, deleteProject, closeSection, openSections, selectSection, textPoints, textSizeOf,
@@ -14,7 +14,7 @@ import {
 import {
   align, autoArrange, boardLayout, distribute, drawStroke, eraseAt, expandGroups, group, gridMetrics, layoutFrameAt, layoutInsertion,
   layoutSlot, placement, rect, resizeTurned, rx, ry, rw, rh, snapRect, turnedBounds, ungroup, addSpecimens, arrangeLines, itemBounds, zoomed, toCanvas,
-  onScreen, toStored, transfer, scaleItems, clampScale,
+  onScreen, toStored, transfer, elementsOf, placeElements, scaleItems, clampScale,
 } from '../src/shared/board'
 import { arenaBlockID, arenaSlug, pinterestCandidates, isPinPage, arenaMedia } from '../src/shared/web'
 
@@ -78,6 +78,14 @@ describe('storyboard', () => {
     expect(b.frames.map(f => f.scene)).toEqual(['A', undefined, 'B', undefined])
     boardRemove(b, new Set([b.frames[0].id, b.frames[1].id]))
     expect(b.frames.map(f => f.scene)).toEqual(['B', undefined])
+  })
+  it('duplicates frames after the last of them, without their scene heading', () => {
+    const b = board(); b.frames[1].scene = 'A'
+    const ids = [b.frames[1].id, b.frames[3].id]
+    const added = boardDuplicate(b, new Set(ids))
+    expect(b.frames.map(f => f.id).slice(4, 6)).toEqual(added)
+    expect(b.frames[4].asset).toEqual(b.frames[1].asset)
+    expect(b.frames[4].scene).toBeUndefined()
   })
   it('times the animatic', () => {
     const b = board(); b.frames[1].shot = { size: '', lens: '', movement: '', duration: 1.5 }
@@ -271,6 +279,15 @@ describe('copying and moving between sections', () => {
     expect(added[0].groupID).toBeTruthy()
     expect(added[1].groupID).toBe(added[0].groupID)
     expect(storyboardOf(board)!.frames).toHaveLength(1)
+  })
+  it('pastes copied elements on the board they came from, as new copies kept together', () => {
+    const { mood, ids } = setup()
+    const copied = elementsOf(mood, ids)
+    moodboardOf(mood)!.items.length = 0 // cut: the originals are gone, the copy still pastes
+    expect(placeElements(mood, copied, { point: [100, 100] }).size).toBe(2)
+    const items = moodboardOf(mood)!.items
+    expect(items).toHaveLength(2)
+    expect(items.some(i => ids.has(i.id))).toBe(false)
   })
 })
 

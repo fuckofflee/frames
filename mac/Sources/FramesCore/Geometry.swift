@@ -135,9 +135,9 @@ extension Viewport {
         return Viewport(offset: CGPoint(x: anchor.x - p.x * s, y: anchor.y - p.y * s), scale: s)
     }
 
-    public static func fitting(_ content: CGRect, in size: CGSize, padding: CGFloat = 60) -> Viewport {
+    public static func fitting(_ content: CGRect, in size: CGSize, padding: CGFloat = 60, maxScale: CGFloat = 1) -> Viewport {
         guard content.width > 0, content.height > 0 else { return Viewport() }
-        let s = min((size.width - padding * 2) / content.width, (size.height - padding * 2) / content.height, 1)
+        let s = min((size.width - padding * 2) / content.width, (size.height - padding * 2) / content.height, maxScale)
         let scale = max(s, CanvasGeometry.scaleRange.lowerBound)
         return Viewport(offset: CGPoint(x: size.width / 2 - content.midX * scale,
                                         y: size.height / 2 - content.midY * scale), scale: scale)

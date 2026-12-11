@@ -11,6 +11,22 @@ enum TextMetrics {
             attributes: [.font: NSFont.systemFont(ofSize: points)])
         return ceil(bounds.height) + 8
     }
+
+    /// A mind map node is as wide as its text on one line, within limits.
+    static func nodeWidth(_ string: String, points: CGFloat) -> CGFloat {
+        let longest = string.split(separator: "\n", omittingEmptySubsequences: false).map { line in
+            (String(line) as NSString).size(withAttributes: [.font: NSFont.systemFont(ofSize: points)]).width
+        }.max() ?? 0
+        return min(max(ceil(longest) + 14, points * 4), 280)
+    }
+}
+
+/// How an item is drawn as a node of a mind map.
+struct NodeLook: Equatable {
+    /// The branch colour; nil for a central idea.
+    var color: Color?
+    var isCentral: Bool
+    var isDropTarget: Bool
 }
 
 struct CanvasItemView: View {
@@ -27,16 +43,32 @@ struct CanvasItemView: View {
     let onRotate: (CGPoint, Bool) -> Void
     let onFinishEditing: () -> Void
     let space: String
+    var node: NodeLook? = nil
+    /// Mind map: Tab while writing adds a branch below.
+    var onTab: (() -> Void)? = nil
 
     @Environment(\.accent) private var accent
     @State private var hovering = false
 
+    /// Pictures have softly rounded corners, like windows; in a mind map the picture fills its node with them.
+    private var cornerRadius: CGFloat {
+        guard isPicture else { return 0 }
+        return min(10 * scale, min(screenSize.width, screenSize.height) / 4)
+    }
+
+    private var isPicture: Bool {
+        if case .image = item.content { return true }
+        return false
+    }
+
     var body: some View {
         content
             .frame(width: screenSize.width, height: screenSize.height, alignment: .topLeading)
+            .background { nodeBackground }
+            .overlay { pictureNodeBorder }
             .overlay {
                 if isSelected || hovering {
-                    Rectangle()
+                    RoundedRectangle(cornerRadius: cornerRadius == 0 ? 0 : cornerRadius + 1, style: .continuous)
                         .strokeBorder(isSelected ? accent : Color.primary.opacity(0.22), lineWidth: 1)
                         .padding(-1)
                         .shadow(color: .black.opacity(isSelected ? 0.4 : 0), radius: 1)
@@ -54,17 +86,11 @@ struct CanvasItemView: View {
     @ViewBuilder private var content: some View {
         switch item.content {
         case .image(let asset):
-            if let crop = item.crop, crop.width > 0, crop.height > 0 {
-                // Show the whole file enlarged, then keep only the chosen part.
-                let full = CGSize(width: screenSize.width / crop.width, height: screenSize.height / crop.height)
-                MediaView(asset: asset, size: full, fill: true)
-                    .offset(x: -crop.minX * full.width, y: -crop.minY * full.height)
-                    .frame(width: screenSize.width, height: screenSize.height, alignment: .topLeading)
-                    .clipped()
-                    .contentShape(Rectangle())
-            } else {
-                MediaView(asset: asset, size: screenSize, fill: true)
-            }
+            MediaView(asset: asset, size: screenSize, fill: true, crop: item.crop)
+                .contentShape(Rectangle())
+                .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
+                // Mind map pictures sit in a rounded frame that draws its own edge.
+                .windowShadow(scale: scale, isShown: node == nil)
         case .drawing(let sketch):
             Canvas { context, size in
                 context.withCGContext { cg in
@@ -95,7 +121,8 @@ struct CanvasItemView: View {
             let font = Font.system(size: (item.textPoints ?? textSize.points) * scale)
             Group {
                 if editing == .text(item.id) {
-                    FocusedField(prompt: "Write something", text: $text, onFinish: onFinishEditing)
+                    FocusedField(prompt: node == nil ? "Write something" : "Idea", text: $text, onFinish: onFinishEditing,
+                                 singleLine: node != nil, onTab: onTab)
                 } else {
                     Text(text)
                 }
@@ -106,6 +133,37 @@ struct CanvasItemView: View {
             .fixedSize(horizontal: false, vertical: true)
             .padding(4 * scale)
         }
+    }
+
+    @ViewBuilder private var nodeBackground: some View {
+        if let node {
+            let look = MindShape.node(CGRect(origin: .zero, size: screenSize), scale: scale)
+            let tint = node.color ?? .primary
+            let shape = RoundedRectangle(cornerRadius: look.radius, style: .continuous)
+            Group {
+                if case .text = item.content {
+                    shape.fill(node.isCentral ? tint.opacity(0.16) : tint.opacity(0.09))
+                        .overlay(shape.strokeBorder(tint.opacity(node.isCentral ? 0.9 : 0.55), lineWidth: node.isCentral ? 2 : 1.2))
+                        .overlay { if node.isDropTarget { shape.strokeBorder(accent, lineWidth: 3) } }
+                }
+            }
+            .frame(width: look.rect.width, height: look.rect.height)
+            .allowsHitTesting(false)
+        }
+    }
+
+    /// A picture in a mind map: its own rounded edge, in the branch colour, hugging the picture.
+    @ViewBuilder private var pictureNodeBorder: some View {
+        if let node, !isTextNode {
+            let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+            shape.strokeBorder(node.isDropTarget ? accent : (node.color ?? .primary).opacity(0.75), lineWidth: node.isDropTarget ? 3 : 2)
+                .allowsHitTesting(false)
+        }
+    }
+
+    private var isTextNode: Bool {
+        if case .text = item.content { return true }
+        return false
     }
 
     @ViewBuilder private var noteView: some View {
@@ -161,18 +219,32 @@ struct CanvasItemView: View {
 }
 
 /// A plain text field that takes focus when it appears. Escape or clicking away ends editing.
-private struct FocusedField: View {
+/// A single-line field also ends on Return.
+struct FocusedField: View {
     let prompt: String
     @Binding var text: String
     let onFinish: () -> Void
+    var singleLine = false
+    var onTab: (() -> Void)? = nil
     @FocusState private var focused: Bool
 
     var body: some View {
-        TextField(LocalizedStringKey(prompt), text: $text, axis: .vertical)
-            .textFieldStyle(.plain)
-            .focused($focused)
-            .onAppear { DispatchQueue.main.async { focused = true } }
-            .onExitCommand(perform: onFinish)
-            .onChange(of: focused) { was, now in if was && !now { onFinish() } }
+        Group {
+            if singleLine {
+                TextField(LocalizedStringKey(prompt), text: $text).onSubmit(onFinish)
+            } else {
+                TextField(LocalizedStringKey(prompt), text: $text, axis: .vertical)
+            }
+        }
+        .textFieldStyle(.plain)
+        .focused($focused)
+        .onKeyPress(.tab) {
+            guard let onTab else { return .ignored }
+            onTab()
+            return .handled
+        }
+        .onAppear { DispatchQueue.main.async { focused = true } }
+        .onExitCommand(perform: onFinish)
+        .onChange(of: focused) { was, now in if was && !now { onFinish() } }
     }
 }

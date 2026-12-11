@@ -19,7 +19,10 @@ enum ArenaImport {
                 $0.items.append(CanvasItem(content: .text(string, .small), frame: CGRect(
                     x: center.x - width / 2, y: center.y - height / 2, width: width, height: height)))
             }
-        case .image(let url, let mime), .video(let url, let mime):
+        case .image(let url, _):
+            // Downloaded by address, so the original stays reachable and a preview can be kept.
+            fetch([.credited(.web(url), block.credit)], to: section, of: projectID, store: store)
+        case .video(let url, let mime):
             let downloaded = try await ArenaClient.download(url)
             let named = FileManager.default.temporaryDirectory
                 .appendingPathComponent("\(UUID().uuidString).\(ArenaDrag.fileExtension(mime))")
@@ -31,8 +34,29 @@ enum ArenaImport {
         }
     }
 
+    /// Imports and adds to a section. On a moodboard a frame shows at once where the item will go,
+    /// with the download and then the compression, until it arrives. `size` is the expected size
+    /// in pixels, for the frame's shape.
+    static func fetch(_ sources: [MediaSource], to section: BoardSection, of projectID: UUID,
+                      store: LibraryStore, size: CGSize? = nil) {
+        var pending: UUID?
+        var spot: CGPoint?
+        if case .moodboard(let board) = section.content, sources.count == 1 {
+            let center = board.openSpot
+            let shape = size.flatMap { $0.width > 0 && $0.height > 0 ? $0 : nil } ?? CGSize(width: 4, height: 3)
+            let guess = AssetRef(fileName: "", pixelWidth: Int(shape.width), pixelHeight: Int(shape.height))
+            spot = center
+            pending = ImportProgress.shared.start(section: section.id,
+                                                  frame: CanvasGeometry.placement(for: [guess], around: center)[0])
+        }
+        MediaImport.add(sources, store: store, pending: pending) { refs in
+            place(refs, in: section, of: projectID, store: store, around: spot)
+        }
+    }
+
     /// Appends imported files to a section, in whichever way suits its type.
-    static func place(_ refs: [AssetRef], in section: BoardSection, of projectID: UUID, store: LibraryStore) {
+    static func place(_ refs: [AssetRef], in section: BoardSection, of projectID: UUID, store: LibraryStore,
+                      around spot: CGPoint? = nil) {
         switch section.content {
         case .storyboard:
             store.editStoryboard(section.id, in: projectID) { $0.insert(refs) }
@@ -42,7 +66,7 @@ enum ArenaImport {
             // Read the board again: it may have changed while downloading.
             guard let current = store.section(section.id, in: projectID),
                   case .moodboard(let board) = current.content else { return }
-            let frames = CanvasGeometry.placement(for: refs, around: board.openSpot)
+            let frames = CanvasGeometry.placement(for: refs, around: spot ?? board.openSpot)
             store.editMoodboard(section.id, in: projectID) {
                 $0.items += zip(refs, frames).map { CanvasItem(content: .image($0), frame: $1) }
             }

@@ -26,7 +26,7 @@ public enum ProjectBackup {
         defer { try? FileManager.default.removeItem(at: work) }
         let media = work.appendingPathComponent("Assets", isDirectory: true)
         try FileManager.default.createDirectory(at: media, withIntermediateDirectories: true)
-        let names = Set(project.sections.flatMap(\.fileNames))
+        let names = Set(project.fileNames)
         for name in names {
             try FileManager.default.copyItem(at: assets.directory.appendingPathComponent(name),
                                              to: media.appendingPathComponent(name))
@@ -48,7 +48,7 @@ public enum ProjectBackup {
         guard let data = try? Data(contentsOf: work.appendingPathComponent("project.json")),
               let manifest = try? JSONDecoder().decode(Manifest.self, from: data),
               manifest.version == 1, manifest.project.isValid else { throw BackupError.unreadable }
-        let names = Set(manifest.project.sections.flatMap(\.fileNames))
+        let names = Set(manifest.project.fileNames)
         // The file may come from anywhere: accept only plain files with plain names.
         let media = work.appendingPathComponent("Assets", isDirectory: true)
         let folder = try? FileManager.default.attributesOfItem(atPath: media.path)

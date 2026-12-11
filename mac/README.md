@@ -113,7 +113,7 @@ Set `FRAMES_DATA_DIR` to use another folder.
 The app icon's design lives in `Resources/logo.json`. After changing it, run `swift scripts/make_icon.swift` and then
 `./scripts/install.sh`. Regenerating needs the SF Pro Display font installed on the Mac; the shipped result
 (`Resources/AppIcon.icns`, `Resources/logo.png`) is ordinary artwork and needs no font. The logo above the sidebar search
-is drawn from `Resources/logo-mark.svg`, in the accent colour.
+is drawn from `Resources/logo-mark.svg`, in the accent colour (regenerate `Shared/LogoMark.swift` when it changes).
 
 ## Not included yet
 
