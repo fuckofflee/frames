@@ -77,16 +77,29 @@ export type CanvasContent =
 export interface CanvasItem {
   id: UUID; content: CanvasContent; frame: Rect; note: string
   rotation?: number; crop?: Rect; groupID?: UUID; color?: string
+  /** Pictures only: drawn to fill the frame whatever its proportions (Shift while resizing). */
+  stretch?: boolean
   /** Text only: multiplies the size chosen in `content`. Absent means 1. */
   fontScale?: number
+  /** Text only: typeface family (absent is the app font), weight, slant and alignment. */
+  font?: string; bold?: boolean; italic?: boolean; align?: TextAlign
+  /** Text only: the style it follows. Changing that style changes this text. */
+  textStyle?: UUID
 }
+export type TextAlign = 'left' | 'center' | 'right'
+/** A saved look for text, shared by every board of the library. */
+export interface TextStyle { id: UUID; name: string; font?: string; points: number; color?: string; bold?: boolean; italic?: boolean; align?: TextAlign }
 export interface Viewport { offset: Point; scale: number }
 /** typography: font specimens. mindmap: ideas joined by branches around a central one. */
 export type MoodboardPurpose = 'typography' | 'mindmap'
 /** A branch of a mind map: `child` hangs from `parent`. */
 export interface MindLink { parent: UUID; child: UUID }
 /** How a group looks when it is drawn as a frame. `id` is the items' `groupID`. */
-export interface GroupStyle { id: UUID; name: string; color: string }
+export interface GroupStyle {
+  id: UUID; name: string; color: string
+  /** How strongly the frame is filled with its colour, 0...1. Missing is the light default. */
+  opacity?: number
+}
 export interface Moodboard {
   items: CanvasItem[]; viewport: Viewport; purpose?: MoodboardPurpose; lineMode?: boolean
   /** Mind map branches between items. */
@@ -127,6 +140,8 @@ export interface UserTemplate { id: UUID; name: string; project: Project }
 export interface Library {
   version: number; projects: Project[]; selectedProjectID?: UUID
   info?: Record<string, AssetInfo>; templates?: UserTemplate[]
+  /** Saved looks for text. Absent means the five defaults. */
+  textStyles?: TextStyle[]
 }
 
 export const storyboardOf = (s: BoardSection): Storyboard | undefined => ('storyboard' in s.content ? s.content.storyboard._0 : undefined)
@@ -331,6 +346,11 @@ export function renewIdentifiers(project: Project) {
   if (project.notes) {
     for (const n of project.notes) n.id = renew(n.id)
     for (const n of project.notes) n.text = renameIDs(n.text, map)
+  }
+  // Links written in board texts follow too.
+  for (const s of project.sections) {
+    const mood = moodboardOf(s)
+    if (mood) for (const i of mood.items) if ('text' in i.content) i.content.text._0 = renameIDs(i.content.text._0, map)
   }
 }
 

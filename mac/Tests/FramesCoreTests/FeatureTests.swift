@@ -75,6 +75,20 @@ final class ArrangeTests: XCTestCase {
         XCTAssertNil(snap.horizontal)
     }
 
+    func testShiftStretchesAndOptionCropsWithThePictureStill() {
+        let rect = CGRect(x: 100, y: 100, width: 200, height: 100)
+        let free = CanvasGeometry.resize(rect, corner: .bottomRight, by: CGSize(width: 50, height: -20), rotation: 0, free: true)
+        XCTAssertEqual(free, CGRect(x: 100, y: 100, width: 250, height: 80))
+        let a = CanvasGeometry.cropResize(rect, corner: .topLeft, by: CGSize(width: 50, height: 10), rotation: 0, crop: nil)
+        XCTAssertEqual(a.frame, CGRect(x: 150, y: 110, width: 150, height: 90))
+        XCTAssertEqual(a.crop!.minX, 0.25, accuracy: 1e-9)
+        XCTAssertEqual(a.crop!.height, 0.9, accuracy: 1e-9)
+        let b = CanvasGeometry.cropResize(a.frame, corner: .topLeft, by: CGSize(width: -500, height: -500), rotation: 0, crop: a.crop)
+        XCTAssertEqual(b.frame.minX, 100, accuracy: 1e-9)
+        XCTAssertEqual(b.frame.width, 200, accuracy: 1e-9)
+        XCTAssertNil(b.crop)
+    }
+
     func testRotatedResizeKeepsOppositeCornerStill() {
         let rect = CGRect(x: 10, y: 20, width: 200, height: 100)
         for angle in [0.0, 30, 90, 215] {

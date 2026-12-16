@@ -527,7 +527,7 @@ struct NoteLinkMenu: View {
             Button("New Note About This") { newNote(project) }
             Button("Copy Link for Notes") {
                 NoteLinks.copy(link)
-                store.announce(String(localized: "Link copied: select words in a note and paste"))
+                store.announce(String(localized: "Link copied: select words in a note or a text and paste"))
             }
             if !linked.isEmpty {
                 Divider()

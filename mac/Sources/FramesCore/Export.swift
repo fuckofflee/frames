@@ -233,7 +233,7 @@ public enum BoardExporter {
         for (style, box) in frames {
             let path = CGPath(roundedRect: box, cornerWidth: 14, cornerHeight: 14, transform: nil)
             context.addPath(path)
-            context.setFillColor(colour(style.color, alpha: 0.07))
+            context.setFillColor(colour(style.color, alpha: style.fill))
             context.fillPath()
             context.addPath(path)
             context.setStrokeColor(colour(style.color, alpha: 0.5))
@@ -288,7 +288,11 @@ public enum BoardExporter {
                     context.strokePath()
                 }
                 let chosen = item.color.flatMap(HexColor.init).map { NSColor(srgbRed: $0.red, green: $0.green, blue: $0.blue, alpha: 1) }
-                draw(string, in: item.frame.insetBy(dx: 4, dy: 4), size: item.textPoints ?? size.points, color: chosen ?? ink)
+                let paragraph = NSMutableParagraphStyle()
+                paragraph.alignment = item.align == .center ? .center : item.align == .right ? .right : .left
+                (string as NSString).draw(with: item.frame.insetBy(dx: 4, dy: 4), options: [.usesLineFragmentOrigin, .truncatesLastVisibleLine],
+                                          attributes: [.font: item.textFont(size: item.textPoints ?? size.points),
+                                                       .foregroundColor: chosen ?? ink, .paragraphStyle: paragraph])
             case .drawing(let sketch):
                 context.saveGState()
                 context.translateBy(x: item.frame.minX, y: item.frame.minY)
@@ -301,9 +305,16 @@ public enum BoardExporter {
                 let font = NSFont(name: specimen.postScript, size: specimen.points) ?? NSFont.systemFont(ofSize: specimen.points)
                 draw(specimen.title, in: CGRect(x: item.frame.minX, y: item.frame.minY, width: item.frame.width, height: 16), size: 11,
                      color: ink.withAlphaComponent(0.55))
-                (specimen.sample as NSString).draw(with: CGRect(x: item.frame.minX, y: item.frame.minY + 18, width: item.frame.width, height: item.frame.height - 18),
-                                                  options: [.usesLineFragmentOrigin, .truncatesLastVisibleLine],
-                                                  attributes: [.font: font, .foregroundColor: ink])
+                // Black on white and white on black side by side, as on the board.
+                let half = (item.frame.width - 6) / 2
+                for (k, light) in [true, false].enumerated() {
+                    let panel = CGRect(x: item.frame.minX + CGFloat(k) * (half + 6), y: item.frame.minY + 18, width: half, height: item.frame.height - 18)
+                    context.addPath(CGPath(roundedRect: panel, cornerWidth: 6, cornerHeight: 6, transform: nil))
+                    context.setFillColor(light ? .white : .black)
+                    context.fillPath()
+                    (specimen.sample as NSString).draw(with: panel.insetBy(dx: 8, dy: 8), options: [.usesLineFragmentOrigin, .truncatesLastVisibleLine],
+                                                      attributes: [.font: font, .foregroundColor: light ? NSColor.black : NSColor.white])
+                }
             case .swatch(let hex):
                 if let c = HexColor(hex) {
                     context.setFillColor(CGColor(srgbRed: c.red, green: c.green, blue: c.blue, alpha: 1))

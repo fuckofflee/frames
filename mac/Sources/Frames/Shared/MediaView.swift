@@ -10,6 +10,8 @@ struct MediaView: View {
     var fill = false
     /// The part of the picture or video to show, in fractions of its size.
     var crop: CGRect?
+    /// Pictures: drawn to the box's proportions, even out of shape.
+    var stretch = false
     /// Videos start by themselves, without controls: used in presentations.
     var autoplay: Autoplay?
 
@@ -34,7 +36,7 @@ struct MediaView: View {
             }
             .id(asset.fileName + id)
         } else {
-            Cropped(crop: crop, size: size) { full in AssetImage(asset: asset, size: full, fill: fill) }
+            Cropped(crop: crop, size: size) { full in AssetImage(asset: asset, size: full, fill: fill, stretch: stretch) }
         }
     }
 }

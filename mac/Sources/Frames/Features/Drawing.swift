@@ -89,7 +89,7 @@ struct DrawBar: View {
                             .accentSelection(tools.mode == choice.mode, radius: 6)
                             .contentShape(Rectangle())
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(GlassButtonStyle())
                     .help(LocalizedStringKey(choice.name))
                     .accessibilityLabel(LocalizedStringKey(choice.name))
                 }

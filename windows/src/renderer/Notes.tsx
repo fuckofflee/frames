@@ -9,6 +9,7 @@ import { announce, edit, getState, navigate } from './store'
 import { Icon, IconButton, Menu, MenuButton, MenuItem, copyText, divider, getUI, sectionIcon, setUI, useUI } from './ui'
 import { reveal, showNotes } from './areaState'
 import { assetUrl } from './media'
+import { htmlToMarkdown } from './richPaste'
 import { selectedProject } from '../shared/model'
 
 /** Starts a note in the open project and shows it. */
@@ -74,7 +75,7 @@ export function noteLinkMenu(projectID: UUID, link: NoteLink): MenuItem {
       edit(l => { const p = l.projects.find(x => x.id === projectID); if (p) noteID = addNote(p, `# ${words}\n\n[${words}](${linkURL(link)})\n\n`) })
       showNotes(); setUI({ openNote: noteID })
     } },
-    { label: tr('Copy Link for Notes'), onClick: () => { copyText(linkURL(link)); announce(tr('Link copied: select words in a note and paste')) } },
+    { label: tr('Copy Link for Notes'), onClick: () => { copyText(linkURL(link)); announce(tr('Link copied: select words in a note or a text and paste')) } },
     ...(linked.length ? [divider, ...linked.map(n => ({ label: noteTitle(n) || tr('New Note'), onClick: () => { showNotes(); setUI({ openNote: n.id }) } }))] : []),
   ] }
 }
@@ -415,7 +416,7 @@ function render(doc: Doc, describe: (href: string) => LinkTarget | undefined, ex
       const prefix = blockPrefix(line)
       if (prefix) {
         const body = prefix.trim()
-        if (body.startsWith('#')) { lineClass.push(`h${Math.min(body.length, 6)}`); add(0, prefix.length, 'hmark') }
+        if (body.startsWith('#')) { lineClass.push(`h${Math.min(body.length, 6)}`); add(0, prefix.length, 'hmark'); add(0, prefix.length, 'hm') }
         else {
           style = ` style="padding-left:${prefix.length * 0.62}em;text-indent:-${prefix.length * 0.62}em"`
           if (body === '>') { lineClass.push('quote'); add(0, prefix.length, 'accent') }
@@ -430,7 +431,10 @@ function render(doc: Doc, describe: (href: string) => LinkTarget | undefined, ex
     }
     const outside = (a: number, b: number) => !codeRanges.some(([x, y]) => a < y && b > x)
     const each = (re: RegExp, body: (m: RegExpMatchArray) => void) => { for (const m of line.matchAll(re)) if (outside(m.index!, m.index! + m[0].length)) body(m) }
-    const fadeEnds = (m: RegExpMatchArray, n: number) => { add(m.index!, m.index! + n, 'mark'); add(m.index! + m[0].length - n, m.index! + m[0].length, 'mark') }
+    // `hm`: marks hidden away from the caret's line.
+    const fadeEnds = (m: RegExpMatchArray, n: number) => {
+      for (const [a, b] of [[m.index!, m.index! + n], [m.index! + m[0].length - n, m.index! + m[0].length]]) { add(a, b, 'mark'); add(a, b, 'hm') }
+    }
     if (!fence && !lineClass.includes('fence')) {
       each(code, m => { add(m.index!, m.index! + m[0].length, 'code'); fadeEnds(m, 1); codeRanges.push([m.index!, m.index! + m[0].length]) })
       each(bold, m => { add(m.index!, m.index! + m[0].length, 'b'); fadeEnds(m, 2) })
@@ -440,7 +444,8 @@ function render(doc: Doc, describe: (href: string) => LinkTarget | undefined, ex
       each(webLink, m => {
         add(m.index!, m.index! + m[0].length, 'mark')
         const a = m.index! + 1, b = a + m[1].length
-        add(a, b, 'web'); looks.slice(a, b).forEach(l => l.cls.delete('mark')); data(a, b, { url: m[2] }, m[2])
+        add(m.index!, m.index! + m[0].length, 'hm')
+        add(a, b, 'web'); looks.slice(a, b).forEach(l => { l.cls.delete('mark'); l.cls.delete('hm') }); data(a, b, { url: m[2] }, m[2])
       })
       each(bareURL, m => { add(m.index!, m.index! + m[0].length, 'web'); data(m.index!, m.index! + m[0].length, { url: m[0] }) })
       each(wiki, m => { add(m.index!, m.index! + m[0].length, 'wiki'); fadeEnds(m, 2); data(m.index!, m.index! + m[0].length, { url: `frameswiki:${encodeURIComponent(m[1])}` }, tr('Open the note “{0}”', m[1])) })
@@ -563,7 +568,22 @@ function NoteEditor({ project, note, focusOnLoad, onChange, onOpen }: {
   live.current = { project, onChange, onOpen }
 
   const describe = (href: string) => { const l = parseLink(href); return l ? linkTarget(live.current.project, l) : undefined }
-  const draw = (extra: Extra = {}) => { root.current!.innerHTML = render(doc.current, describe, extra) }
+  const draw = (extra: Extra = {}) => { root.current!.innerHTML = render(doc.current, describe, extra); markCaret() }
+  /** The lines the caret or selection is on show their marks; the others hide them. */
+  const markCaret = () => {
+    const el = root.current
+    if (!el) return
+    const focused = document.activeElement === el
+    const [a, b] = focused ? selection() : [-1, -1]
+    const t = doc.current.text
+    const first = a < 0 ? -1 : t.slice(0, a).split('\n').length - 1, last = b < 0 ? -1 : t.slice(0, b).split('\n').length - 1
+    ;[...el.children].forEach((line, i) => line.classList.toggle('caret', i >= first && i <= last))
+  }
+  useEffect(() => {
+    const changed = () => markCaret()
+    document.addEventListener('selectionchange', changed)
+    return () => document.removeEventListener('selectionchange', changed)
+  }, [])
   const selection = (): [number, number] => {
     const s = getSelection(), el = root.current!
     if (!s?.rangeCount || !el.contains(s.anchorNode)) return kept.current
@@ -580,6 +600,7 @@ function NoteEditor({ project, note, focusOnLoad, onChange, onOpen }: {
     r.setStart(n1, o1); r.setEnd(n2, o2)
     s.removeAllRanges(); s.addRange(r)
     kept.current = [a, b]
+    markCaret()
   }
   /** Changes the note: redraws it, puts the selection back, keeps a step to undo, and saves. */
   const commit = (next: Doc, a: number, b = a, step = false) => {
@@ -838,6 +859,8 @@ function NoteEditor({ project, note, focusOnLoad, onChange, onOpen }: {
   }
   const onKeyDown = (e: React.KeyboardEvent) => {
     const mod = e.ctrlKey || e.metaKey, k = e.key.toLowerCase()
+    // Ctrl+Shift+V pastes the words without their look.
+    if (mod && e.shiftKey && k === 'v') { pastePlain(); return }
     if (mod && !e.altKey) {
       if (!e.shiftKey && k === 'b') { e.preventDefault(); wrap('**') }
       else if (!e.shiftKey && k === 'i') { e.preventDefault(); wrap('*') }
@@ -863,8 +886,13 @@ function NoteEditor({ project, note, focusOnLoad, onChange, onOpen }: {
     }
     e.stopPropagation()
   }
+  /** The next paste leaves the look of copied text behind. */
+  const plainNext = useRef(false)
+  const pastePlain = () => { plainNext.current = true; window.setTimeout(() => { plainNext.current = false }, 800) }
   const onPaste = (e: React.ClipboardEvent) => {
     e.preventDefault()
+    const plain = plainNext.current
+    plainNext.current = false
     const text = e.clipboardData.getData('text/plain')
     const [a, b] = selection(), trimmed = text.trim()
     const link = parseLink(trimmed)
@@ -876,7 +904,10 @@ function NoteEditor({ project, note, focusOnLoad, onChange, onOpen }: {
       commit(replace(doc.current, a, b, md, null), a + md.length, undefined, true); return
     }
     if (link) { const target = linkTarget(live.current.project, link); insertLink(link, target ? displayTitle(target) : '', [a, b]); return }
-    // Pasted text arrives plain; the note styles it.
+    // Styled text keeps its look, written as Markdown: headings, bold, italic, links, lists.
+    const html = plain ? '' : e.clipboardData.getData('text/html')
+    const markdown = html ? htmlToMarkdown(html) : ''
+    if (markdown) { commit(replace(doc.current, a, b, markdown, null), a + markdown.length, undefined, true); return }
     commit(replace(doc.current, a, b, text.replace(/\r\n?/g, '\n'), null), a + text.replace(/\r\n?/g, '\n').length, undefined, true)
   }
   const onCopy = (e: React.ClipboardEvent, cut = false) => {
@@ -914,9 +945,19 @@ function NoteEditor({ project, note, focusOnLoad, onChange, onOpen }: {
     <div ref={root} className="note-editor" contentEditable suppressContentEditableWarning spellCheck role="textbox" aria-multiline aria-label={tr('Note')}
       data-placeholder={tr('Start writing… Type / for blocks, Ctrl+K to link, or drop anything from a board.')}
       onBeforeInput={onBeforeInput} onInput={onInput} onKeyDown={onKeyDown} onPaste={onPaste} onCopy={e => onCopy(e)} onCut={e => onCopy(e, true)}
+      onContextMenu={e => {
+        e.preventDefault()
+        const [a, b] = selection(), run = (command: 'cut' | 'copy' | 'paste' | 'pasteAndMatchStyle') => () => { root.current?.focus(); window.studio.editCommand(command) }
+        setPopup({ x: e.clientX, y: e.clientY, items: [
+          { label: tr('Cut'), disabled: b <= a, onClick: run('cut') },
+          { label: tr('Copy'), disabled: b <= a, onClick: run('copy') },
+          { label: tr('Paste with Formatting'), onClick: run('paste') },
+          { label: tr('Paste without Formatting'), onClick: () => { pastePlain(); run('pasteAndMatchStyle')() } },
+        ] })
+      }}
       onClick={onClick} onDragOver={onDragOver} onDragLeave={() => noteDrops.end()} onDrop={onDrop}
       onCompositionStart={() => { composing.current = true }} onCompositionEnd={() => { composing.current = false; onInput() }}
-      onBlur={() => { kept.current = selection() }} onKeyUp={() => { kept.current = selection() }} onMouseUp={() => { kept.current = selection() }} />
+      onBlur={() => { kept.current = selection(); window.setTimeout(markCaret) }} onKeyUp={() => { kept.current = selection() }} onMouseUp={() => { kept.current = selection() }} />
     {popup && <Menu items={popup.items} x={popup.x} y={popup.y} onClose={() => { setPopup(undefined); if (preview.current.key) { preview.current = {}; draw() } root.current?.focus() }} />}
   </>
 }
@@ -971,5 +1012,29 @@ function linkChoices(project: Project, noteID: UUID, pick: (link: NoteLink, titl
     { label: tr('Notes'), disabled: true },
     { label: tr('Another Note'), icon: 'note', items: others.slice(0, 100).map(n => ({ label: noteTitle(n) || tr('New Note'), icon: 'note', onClick: () => pick({ kind: 'note', note: n.id }, noteTitle(n)) })) },
   )
+  return out
+}
+
+/** What words in a board text can link to: anything on the same board, the other sections and what is in them, and notes. */
+export function boardTextLinkChoices(project: Project, sectionID: UUID, itemID: UUID, pick: (link: NoteLink) => void): MenuItem[] {
+  const choice = (link: NoteLink): MenuItem[] => {
+    const t = linkTarget(project, link)
+    return t ? [{ label: displayTitle(t), icon: targetIcon[t.kind], onClick: () => pick(link) }] : []
+  }
+  const out: MenuItem[] = []
+  const own = project.sections.find(s => s.id === sectionID)
+  const here = own ? elementLinks(own).filter(l => l.kind !== 'element' || l.element !== itemID).slice(0, 150).flatMap(choice) : []
+  if (here.length) out.push({ label: tr('On This Board'), disabled: true }, ...here)
+  const others = project.sections.filter(s => s.id !== sectionID)
+  const notes = sortedNotes(project)
+  if (others.length || notes.length) out.push(divider)
+  for (const section of others) {
+    const children = elementLinks(section).slice(0, 150).flatMap(choice)
+    out.push({ label: section.name, icon: sectionIcon[kindOf(section)], items: [
+      { label: tr('The Whole Section'), icon: sectionIcon[kindOf(section)], onClick: () => pick({ kind: 'section', section: section.id }) },
+      ...(children.length ? [divider, ...children] : []),
+    ] })
+  }
+  if (notes.length) out.push({ label: tr('Notes'), icon: 'note', items: notes.slice(0, 100).map(n => ({ label: noteTitle(n) || tr('New Note'), icon: 'note', onClick: () => pick({ kind: 'note', note: n.id }) })) })
   return out
 }

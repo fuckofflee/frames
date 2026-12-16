@@ -4192,5 +4192,371 @@
   "Investigación es un navegador dentro de Frames, con Are.na, Pinterest, YouTube y tus sitios favoritos. Arrastra lo que encuentres directamente a un tablero. Muéstralo u ocúltalo con ⇧⌘A. Bloquéalo para que no se mueva.",
   "Recherche ist ein Browser in Frames, mit Are.na, Pinterest, YouTube und deinen eigenen Lieblingsseiten. Ziehe Fundstücke direkt auf ein Board. Ein- und ausblenden mit ⇧⌘A. Sperre sie, damit sie an ihrem Platz bleibt.",
   "Ricerca è un browser dentro Frames, con Are.na, Pinterest, YouTube e i tuoi siti preferiti. Trascina ciò che trovi direttamente su una tavola. Mostralo o nascondilo con ⇧⌘A. Bloccalo per tenerlo al suo posto."
+ ],
+ "Trackpad": [
+  "Trackpad",
+  "Trackpad",
+  "Trackpad",
+  "Trackpad"
+ ],
+ "Trackpad feedback": [
+  "Retour haptique du trackpad",
+  "Respuesta háptica del trackpad",
+  "Haptisches Feedback des Trackpads",
+  "Feedback aptico del trackpad"
+ ],
+ "A light tap under your finger when you pick something up, let it go, line it up, or pass a zoom step.": [
+  "Un léger tapotement sous le doigt quand vous prenez un élément, le lâchez, l’alignez ou passez un palier de zoom.",
+  "Un ligero toque bajo el dedo al coger algo, soltarlo, alinearlo o pasar un nivel de zoom.",
+  "Ein leichtes Tippen unter dem Finger, wenn du etwas aufnimmst, loslässt, ausrichtest oder eine Zoomstufe passierst.",
+  "Un leggero tocco sotto il dito quando prendi qualcosa, lo lasci, lo allinei o passi un livello di zoom."
+ ],
+ "Add note": [
+  "Ajouter une note",
+  "Añadir nota",
+  "Notiz hinzufügen",
+  "Aggiungi nota"
+ ],
+ "Alignment": [
+  "Alignement",
+  "Alineación",
+  "Ausrichtung",
+  "Allineamento"
+ ],
+ "Apply this style": [
+  "Appliquer ce style",
+  "Aplicar este estilo",
+  "Diesen Stil anwenden",
+  "Applica questo stile"
+ ],
+ "Body": [
+  "Corps de texte",
+  "Cuerpo",
+  "Fließtext",
+  "Corpo del testo"
+ ],
+ "Bold": [
+  "Gras",
+  "Negrita",
+  "Fett",
+  "Grassetto"
+ ],
+ "Caption": [
+  "Légende",
+  "Pie de foto",
+  "Bildunterschrift",
+  "Didascalia"
+ ],
+ "Change or delete this style": [
+  "Modifier ou supprimer ce style",
+  "Cambiar o eliminar este estilo",
+  "Diesen Stil ändern oder löschen",
+  "Modifica o elimina questo stile"
+ ],
+ "Colour palette": [
+  "Palette de couleurs",
+  "Paleta de colores",
+  "Farbpalette",
+  "Palette colori"
+ ],
+ "Details & tags": [
+  "Détails et tags",
+  "Detalles y etiquetas",
+  "Details und Tags",
+  "Dettagli e tag"
+ ],
+ "Drag from the edge to link to another element": [
+  "Faites glisser depuis le bord pour relier à un autre élément",
+  "Arrastra desde el borde para enlazar con otro elemento",
+  "Vom Rand ziehen, um mit einem anderen Element zu verbinden",
+  "Trascina dal bordo per collegare a un altro elemento"
+ ],
+ "Edit note": [
+  "Modifier la note",
+  "Editar nota",
+  "Notiz bearbeiten",
+  "Modifica nota"
+ ],
+ "Font, styles and more": [
+  "Police, styles et plus",
+  "Fuente, estilos y más",
+  "Schrift, Stile und mehr",
+  "Font, stili e altro"
+ ],
+ "Heading": [
+  "Titre de section",
+  "Encabezado",
+  "Überschrift",
+  "Intestazione"
+ ],
+ "Italic": [
+  "Italique",
+  "Cursiva",
+  "Kursiv",
+  "Corsivo"
+ ],
+ "New from Selection": [
+  "Nouveau d’après la sélection",
+  "Nuevo a partir de la selección",
+  "Neu aus Auswahl",
+  "Nuovo dalla selezione"
+ ],
+ "Rename…": [
+  "Renommer…",
+  "Renombrar…",
+  "Umbenennen…",
+  "Rinomina…"
+ ],
+ "Save the look of the selected text as a new style": [
+  "Enregistrer l’apparence du texte sélectionné comme nouveau style",
+  "Guardar el aspecto del texto seleccionado como un estilo nuevo",
+  "Aussehen des ausgewählten Textes als neuen Stil sichern",
+  "Salva l’aspetto del testo selezionato come nuovo stile"
+ ],
+ "Style": [
+  "Style",
+  "Estilo",
+  "Stil",
+  "Stile"
+ ],
+ "Style name": [
+  "Nom du style",
+  "Nombre del estilo",
+  "Name des Stils",
+  "Nome dello stile"
+ ],
+ "Style {0}": [
+  "Style {0}",
+  "Estilo {0}",
+  "Stil {0}",
+  "Stile {0}"
+ ],
+ "Styles": [
+  "Styles",
+  "Estilos",
+  "Stile",
+  "Stili"
+ ],
+ "Subheading": [
+  "Sous-titre",
+  "Subtítulo",
+  "Unterüberschrift",
+  "Sottotitolo"
+ ],
+ "Tab adds a branch, Enter a sibling. Pull a string from the edge of an idea to link it to another.": [
+  "Tab ajoute une branche, Entrée une idée sœur. Tirez un fil depuis le bord d’une idée pour la relier à une autre.",
+  "Tab añade una rama, Intro una hermana. Tira de un hilo desde el borde de una idea para enlazarla con otra.",
+  "Tab fügt einen Zweig hinzu, Eingabe ein Geschwister. Ziehe einen Faden vom Rand einer Idee, um sie mit einer anderen zu verbinden.",
+  "Tab aggiunge un ramo, Invio un’idea sorella. Tira un filo dal bordo di un’idea per collegarla a un’altra."
+ ],
+ "Tab adds a branch, Return a sibling. Pull a string from the edge of an idea to link it to another.": [
+  "Tab ajoute une branche, Retour une idée sœur. Tirez un fil depuis le bord d’une idée pour la relier à une autre.",
+  "Tab añade una rama, Retorno una hermana. Tira de un hilo desde el borde de una idea para enlazarla con otra.",
+  "Tab fügt einen Zweig hinzu, Return ein Geschwister. Ziehe einen Faden vom Rand einer Idee, um sie mit einer anderen zu verbinden.",
+  "Tab aggiunge un ramo, A capo un’idea sorella. Tira un filo dal bordo di un’idea per collegarla a un’altra."
+ ],
+ "Text style": [
+  "Style de texte",
+  "Estilo de texto",
+  "Textstil",
+  "Stile del testo"
+ ],
+ "Theme colour": [
+  "Couleur du thème",
+  "Color del tema",
+  "Designfarbe",
+  "Colore del tema"
+ ],
+ "Update to Match Selection": [
+  "Mettre à jour d’après la sélection",
+  "Actualizar según la selección",
+  "An Auswahl anpassen",
+  "Aggiorna in base alla selezione"
+ ],
+ "Quick Look": [
+  "Coup d’œil",
+  "Vista rápida",
+  "Übersicht",
+  "Visualizzazione rapida"
+ ],
+ "Quick Look at the selected pictures": [
+  "Coup d’œil sur les images sélectionnées",
+  "Vista rápida de las imágenes seleccionadas",
+  "Übersicht der ausgewählten Bilder",
+  "Visualizzazione rapida delle immagini selezionate"
+ ],
+ "Close (Space)": [
+  "Fermer (Espace)",
+  "Cerrar (Espacio)",
+  "Schließen (Leertaste)",
+  "Chiudi (Spazio)"
+ ],
+ "Previous (←)": [
+  "Précédente (←)",
+  "Anterior (←)",
+  "Zurück (←)",
+  "Precedente (←)"
+ ],
+ "Next (→)": [
+  "Suivante (→)",
+  "Siguiente (→)",
+  "Weiter (→)",
+  "Successiva (→)"
+ ],
+ "Index Sheet (Ctrl+Enter)": [
+  "Planche contact (Ctrl+Entrée)",
+  "Hoja índice (Ctrl+Intro)",
+  "Indexansicht (Strg+Eingabe)",
+  "Foglio indice (Ctrl+Invio)"
+ ],
+ "Show in Folder": [
+  "Afficher dans le dossier",
+  "Mostrar en la carpeta",
+  "Im Ordner zeigen",
+  "Mostra nella cartella"
+ ],
+ "Open": [
+  "Ouvrir",
+  "Abrir",
+  "Öffnen",
+  "Apri"
+ ],
+ "Open in the default app (Ctrl+O)": [
+  "Ouvrir dans l’app par défaut (Ctrl+O)",
+  "Abrir en la app predeterminada (Ctrl+O)",
+  "In der Standard-App öffnen (Strg+O)",
+  "Apri nell’app predefinita (Ctrl+O)"
+ ],
+ "Full Screen (F)": [
+  "Plein écran (F)",
+  "Pantalla completa (F)",
+  "Vollbild (F)",
+  "Schermo intero (F)"
+ ],
+ "{0} ({1} of {2})": [
+  "{0} ({1} sur {2})",
+  "{0} ({1} de {2})",
+  "{0} ({1} von {2})",
+  "{0} ({1} di {2})"
+ ],
+ "Auto spacing on: new ideas find a free spot and ideas never sit on top of each other": [
+  "Espacement auto activé : les nouvelles idées trouvent une place libre et ne se chevauchent jamais",
+  "Espaciado automático activado: las ideas nuevas encuentran un sitio libre y nunca se superponen",
+  "Auto-Abstand an: Neue Ideen finden einen freien Platz und liegen nie übereinander",
+  "Spaziatura automatica attiva: le nuove idee trovano un posto libero e non si sovrappongono mai"
+ ],
+ "Mind map mode on: ideas as bubbles, with branch tools": [
+  "Mode mind map activé : idées en bulles, avec les outils de branches",
+  "Modo mapa mental activado: ideas en burbujas, con herramientas de ramas",
+  "Mindmap-Modus an: Ideen als Blasen, mit Zweig-Werkzeugen",
+  "Modalità mappa mentale attiva: idee come bolle, con gli strumenti dei rami"
+ ],
+ "Mind map mode: ideas as bubbles, with branch tools": [
+  "Mode mind map : idées en bulles, avec les outils de branches",
+  "Modo mapa mental: ideas en burbujas, con herramientas de ramas",
+  "Mindmap-Modus: Ideen als Blasen, mit Zweig-Werkzeugen",
+  "Modalità mappa mentale: idee come bolle, con gli strumenti dei rami"
+ ],
+ "Paste with Formatting": [
+  "Coller avec la mise en forme",
+  "Pegar con formato",
+  "Mit Formatierung einfügen",
+  "Incolla con formattazione"
+ ],
+ "Paste without Formatting": [
+  "Coller sans mise en forme",
+  "Pegar sin formato",
+  "Ohne Formatierung einfügen",
+  "Incolla senza formattazione"
+ ],
+ "Cut": [
+  "Couper",
+  "Cortar",
+  "Ausschneiden",
+  "Taglia"
+ ],
+ "Drag to resize.": [
+  "Faites glisser pour redimensionner.",
+  "Arrastra para cambiar el tamaño.",
+  "Ziehen, um die Größe zu ändern.",
+  "Trascina per ridimensionare."
+ ],
+ "Drag to resize. Hold Shift to change only the width.": [
+  "Faites glisser pour redimensionner. Maintenez Maj pour ne changer que la largeur.",
+  "Arrastra para cambiar el tamaño. Mantén Mayús para cambiar solo el ancho.",
+  "Ziehen, um die Größe zu ändern. Umschalt gedrückt halten, um nur die Breite zu ändern.",
+  "Trascina per ridimensionare. Tieni premuto Maiusc per cambiare solo la larghezza."
+ ],
+ "Drag to resize. Hold Shift to stretch, Alt to crop.": [
+  "Faites glisser pour redimensionner. Maintenez Maj pour déformer, Alt pour recadrer.",
+  "Arrastra para cambiar el tamaño. Mantén Mayús para deformar, Alt para recortar.",
+  "Ziehen, um die Größe zu ändern. Umschalt zum Verzerren, Alt zum Zuschneiden gedrückt halten.",
+  "Trascina per ridimensionare. Tieni premuto Maiusc per deformare, Alt per ritagliare."
+ ],
+ "Delete Link": [
+  "Supprimer le lien",
+  "Eliminar el enlace",
+  "Verbindung löschen",
+  "Elimina il collegamento"
+ ],
+ "Select words, then press Ctrl+K to link them": [
+  "Sélectionnez des mots, puis appuyez sur Ctrl+K pour les lier",
+  "Selecciona palabras y pulsa Ctrl+K para enlazarlas",
+  "Wörter markieren, dann Strg+K drücken, um sie zu verlinken",
+  "Seleziona delle parole, poi premi Ctrl+K per collegarle"
+ ],
+ "New Text Next to It": [
+  "Nouveau texte à côté",
+  "Texto nuevo al lado",
+  "Neuer Text daneben",
+  "Nuovo testo accanto"
+ ],
+ "On This Board": [
+  "Sur ce plan de travail",
+  "En este tablero",
+  "Auf dieser Arbeitsfläche",
+  "Su questa tavola"
+ ],
+ "Link words to a note or another element (Ctrl+K)": [
+  "Lier des mots à une note ou à un autre élément (Ctrl+K)",
+  "Enlazar palabras a una nota o a otro elemento (Ctrl+K)",
+  "Wörter mit einer Notiz oder einem anderen Element verlinken (Strg+K)",
+  "Collega parole a una nota o a un altro elemento (Ctrl+K)"
+ ],
+ "Link copied: select words in a note or a text and paste": [
+  "Lien copié : sélectionnez des mots dans une note ou un texte et collez",
+  "Enlace copiado: selecciona palabras en una nota o un texto y pega",
+  "Link kopiert: Wörter in einer Notiz oder einem Text markieren und einfügen",
+  "Collegamento copiato: seleziona parole in una nota o in un testo e incolla"
+ ],
+ "Group colour": [
+  "Couleur du groupe",
+  "Color del grupo",
+  "Gruppenfarbe",
+  "Colore del gruppo"
+ ],
+ "Group fill": [
+  "Remplissage du groupe",
+  "Relleno del grupo",
+  "Gruppenfüllung",
+  "Riempimento del gruppo"
+ ],
+ "Group the selection (⌘G)": [
+  "Grouper la sélection (⌘G)",
+  "Agrupar la selección (⌘G)",
+  "Auswahl gruppieren (⌘G)",
+  "Raggruppa la selezione (⌘G)"
+ ],
+ "Group the selection (Ctrl+G)": [
+  "Grouper la sélection (Ctrl+G)",
+  "Agrupar la selección (Ctrl+G)",
+  "Auswahl gruppieren (Strg+G)",
+  "Raggruppa la selezione (Ctrl+G)"
+ ],
+ "Click for the group's settings. Drag to move it. Double-click to rename it.": [
+  "Cliquez pour les réglages du groupe. Glissez pour le déplacer. Double-cliquez pour le renommer.",
+  "Haz clic para los ajustes del grupo. Arrastra para moverlo. Haz doble clic para renombrarlo.",
+  "Klicken für die Gruppeneinstellungen. Ziehen zum Verschieben. Doppelklicken zum Umbenennen.",
+  "Fai clic per le impostazioni del gruppo. Trascina per spostarlo. Fai doppio clic per rinominarlo."
  ]
 }

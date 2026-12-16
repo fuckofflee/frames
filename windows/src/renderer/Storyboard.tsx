@@ -13,6 +13,7 @@ import { MediaView } from './MediaView'
 import { paintStrokes } from './strokes'
 import { exportSection, exportVideo } from './exporting'
 import { assetItems } from './assetActions'
+import { canPeek, showPeek } from './quickLook'
 import { sendItems } from './transfer'
 import { BoardDragPayload, boardDrops } from './boardDrops'
 import { noteDrops } from './Notes'
@@ -270,6 +271,8 @@ export function StoryboardView({ project, section, board }: { project: Project; 
       ? { label: tr('Start a Scene Here'), onClick: () => setScene(frame.id, 'New scene') }
       : { label: tr('Remove Scene Heading'), onClick: () => setScene(frame.id) },
     { label: tr('Present from Here'), onClick: () => present(frame.id) },
+    // Every frame, from this one: the arrow keys step through the storyboard.
+    ...(canPeek() ? [{ label: tr('Quick Look'), onClick: () => showPeek(getState().lib, board.frames.map(f => f.asset), board.frames.findIndex(f => f.id === frame.id)) }] : []),
     { label: tr('Duplicate'), onClick: () => duplicate(new Set([frame.id])) },
     { label: tr('Colour Palette…'), onClick: () => setUI({ palette: { asset: frame.asset, sectionID: section.id } }) },
     { label: tr('Details & Tags…'), onClick: () => setUI({ info: frame.asset }) },

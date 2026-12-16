@@ -24,15 +24,50 @@ extension CanvasGeometry {
     }
 
     /// Corner resizing of a rotated item: the opposite corner stays where it appears.
-    public static func resize(_ rect: CGRect, corner: Corner, by delta: CGSize, rotation: Double) -> CGRect {
-        let resized = resize(rect, corner: corner, by: rotate(delta, degrees: -rotation))
+    /// `free` lets width and height change apart (Shift), instead of keeping proportions.
+    public static func resize(_ rect: CGRect, corner: Corner, by delta: CGSize, rotation: Double, free: Bool = false) -> CGRect {
+        let local = rotate(delta, degrees: -rotation)
+        let resized = free ? resizeFreely(rect, corner: corner, by: local) : resize(rect, corner: corner, by: local)
+        return keepingCorner(of: rect, corner: corner, in: resized, rotation: rotation)
+    }
+
+    /// Moves the dragged corner wherever the pointer goes; the opposite corner stays.
+    public static func resizeFreely(_ rect: CGRect, corner: Corner, by delta: CGSize) -> CGRect {
+        let w = max(rect.width + (corner.isLeft ? -delta.width : delta.width), min(minimumSide, rect.width))
+        let h = max(rect.height + (corner.isTop ? -delta.height : delta.height), min(minimumSide, rect.height))
+        return CGRect(x: corner.isLeft ? rect.maxX - w : rect.minX, y: corner.isTop ? rect.maxY - h : rect.minY,
+                      width: w, height: h)
+    }
+
+    /// Cropping by dragging a corner (Option): the picture stays where it is and the frame shows
+    /// more or less of it, never past its edges. Gives the new frame and the part shown, nil for all of it.
+    public static func cropResize(_ rect: CGRect, corner: Corner, by delta: CGSize, rotation: Double,
+                                  crop: CGRect?) -> (frame: CGRect, crop: CGRect?) {
+        let c = crop.flatMap { $0.width > 0 && $0.height > 0 ? $0 : nil } ?? CGRect(x: 0, y: 0, width: 1, height: 1)
+        let full = CGRect(x: rect.minX - c.minX * rect.width / c.width, y: rect.minY - c.minY * rect.height / c.height,
+                          width: rect.width / c.width, height: rect.height / c.height)
+        let local = rotate(delta, degrees: -rotation)
+        let minW = min(minimumSide, rect.width), minH = min(minimumSide, rect.height)
+        var (x0, x1, y0, y1) = (rect.minX, rect.maxX, rect.minY, rect.maxY)
+        if corner.isLeft { x0 = min(max(x0 + local.width, full.minX), x1 - minW) } else { x1 = max(min(x1 + local.width, full.maxX), x0 + minW) }
+        if corner.isTop { y0 = min(max(y0 + local.height, full.minY), y1 - minH) } else { y1 = max(min(y1 + local.height, full.maxY), y0 + minH) }
+        let frame = CGRect(x: x0, y: y0, width: x1 - x0, height: y1 - y0)
+        var shown: CGRect? = CGRect(x: (x0 - full.minX) / full.width, y: (y0 - full.minY) / full.height,
+                                    width: frame.width / full.width, height: frame.height / full.height)
+        if let s = shown, s.minX < 0.001, s.minY < 0.001, s.width > 0.999, s.height > 0.999 { shown = nil }
+        return (keepingCorner(of: rect, corner: corner, in: frame, rotation: rotation), shown)
+    }
+
+    /// Moves a resized frame so the corner opposite the dragged one stays where it appears on a turned item.
+    static func keepingCorner(of rect: CGRect, corner: Corner, in resized: CGRect, rotation: Double) -> CGRect {
         guard rotation != 0 else { return resized }
         let anchor = CGPoint(x: corner.isLeft ? rect.maxX : rect.minX, y: corner.isTop ? rect.maxY : rect.minY)
-        func shown(_ r: CGRect) -> CGPoint {
-            let v = rotate(CGSize(width: anchor.x - r.midX, height: anchor.y - r.midY), degrees: rotation)
+        let anchorAfter = CGPoint(x: corner.isLeft ? resized.maxX : resized.minX, y: corner.isTop ? resized.maxY : resized.minY)
+        func shown(_ r: CGRect, _ p: CGPoint) -> CGPoint {
+            let v = rotate(CGSize(width: p.x - r.midX, height: p.y - r.midY), degrees: rotation)
             return CGPoint(x: r.midX + v.width, y: r.midY + v.height)
         }
-        let before = shown(rect), after = shown(resized)
+        let before = shown(rect, anchor), after = shown(resized, anchorAfter)
         return resized.offsetBy(dx: before.x - after.x, dy: before.y - after.y)
     }
 

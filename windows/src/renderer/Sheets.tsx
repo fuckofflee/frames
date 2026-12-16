@@ -13,8 +13,8 @@ import { ColorWell, Icon, IconButton, MenuButton, Sheet, Toggle, sectionIcon, se
 import { assetUrl } from './media'
 import { addFonts } from './Moodboard'
 import { exportDeck } from './exporting'
-import { sectionKinds } from './Sidebar'
-import { CropSheet, InfoSheet, PaletteSheet, PresentView, ShotSheet, SketchSheet } from './MediaSheets'
+import { templateKinds } from './Sidebar'
+import { InfoSheet, PaletteSheet, PresentView, ShotSheet, SketchSheet } from './MediaSheets'
 import { startTour } from './Tour'
 
 export function Sheets() {
@@ -32,7 +32,6 @@ export function Sheets() {
       {ui.info && <InfoSheet asset={ui.info} />}
       {ui.shot && <ShotSheet {...ui.shot} />}
       {ui.palette && <PaletteSheet {...ui.palette} />}
-      {ui.crop && <CropSheet {...ui.crop} />}
       {ui.sketch && <SketchSheet {...ui.sketch} />}
       {ui.present && <PresentView {...ui.present} />}
     </>
@@ -310,7 +309,7 @@ function TemplateEditor({ initial, onClose }: { initial: Draft; onClose: () => v
               onDrop={e => { e.preventDefault(); const from = e.dataTransfer.getData('text/plain'); if (from) setDraft(d => { const rows = [...d.rows]; moveItem(rows, +from, i); return { ...d, rows } }) }}>
               <span className="secondary" draggable title={tr('Drag to reorder')} onDragStart={e => e.dataTransfer.setData('text/plain', String(i))}><Icon name="handle" size={12} /></span>
               <MenuButton className="icon-btn" title={r.id ? tr(kindTitle[r.kind]) : tr('Kind of section')}
-                items={r.id ? [{ label: tr(kindTitle[r.kind]), disabled: true }] : sectionKinds.map(k => ({ label: tr(kindTitle[k]), icon: sectionIcon[k], onClick: () => set(i, { kind: k }) }))}>
+                items={r.id ? [{ label: tr(kindTitle[r.kind]), disabled: true }] : templateKinds.map(k => ({ label: tr(kindTitle[k]), icon: sectionIcon[k], onClick: () => set(i, { kind: k }) }))}>
                 <Icon name={sectionIcon[r.kind]} size={13} />
               </MenuButton>
               <input className="grow" value={r.name} placeholder={tr(kindTitle[r.kind])} aria-label={tr('Section name')} onChange={e => set(i, { name: e.target.value })} />

@@ -138,70 +138,7 @@ export function PaletteSheet({ asset, sectionID, itemID }: { asset: AssetRef; se
   )
 }
 
-// MARK: Crop
-
-const smallest = 0.05
 const clamp = (v: number, lo: number, hi: number) => Math.min(Math.max(v, lo), hi)
-
-export function CropSheet({ sectionID, itemID }: { sectionID: UUID; itemID: UUID }) {
-  const item = useApp(s => { const f = find(s.lib, sectionID); return f && moodboardOf(f.section)?.items.find(i => i.id === itemID) })
-  const asset = item && 'image' in item.content ? item.content.image._0 : undefined
-  const [crop, setCrop] = useState(item?.crop ?? rect(0, 0, 1, 1))
-  const close = () => setUI({ crop: undefined })
-  if (!asset) return null
-  const ratio = aspectRatio(asset)
-  const width = Math.min(600, 420 * ratio), height = width / ratio
-
-  // Dragging the middle moves the rectangle; dragging a corner moves its two edges.
-  const drag = (e: React.PointerEvent, corner?: Corner) => {
-    e.preventDefault(); e.stopPropagation()
-    const x = e.clientX, y = e.clientY, from = crop
-    const move = (m: PointerEvent) => {
-      const dx = (m.clientX - x) / width, dy = (m.clientY - y) / height
-      let [left, top, w, h] = [rx(from), ry(from), rw(from), rh(from)]
-      if (!corner) { left = clamp(left + dx, 0, 1 - w); top = clamp(top + dy, 0, 1 - h) }
-      else {
-        let right = left + w, bottom = top + h
-        if (corner.endsWith('Left')) left = clamp(left + dx, 0, right - smallest); else right = clamp(right + dx, left + smallest, 1)
-        if (corner.startsWith('top')) top = clamp(top + dy, 0, bottom - smallest); else bottom = clamp(bottom + dy, top + smallest, 1)
-        w = right - left; h = bottom - top
-      }
-      setCrop(rect(left, top, w, h))
-    }
-    const up = () => { removeEventListener('pointermove', move); removeEventListener('pointerup', up) }
-    addEventListener('pointermove', move); addEventListener('pointerup', up)
-  }
-  const apply = () => {
-    edit(l => {
-      const s = find(l, sectionID)?.section
-      const i = s && moodboardOf(s)?.items.find(x => x.id === itemID)
-      if (!i) return
-      if (rw(crop) > 0.999 && rh(crop) > 0.999) delete i.crop; else i.crop = crop
-      i.frame = rect(rx(i.frame), ry(i.frame), rw(i.frame), (rw(i.frame) * rh(crop)) / (ratio * rw(crop)))
-    })
-    close()
-  }
-  const box = { left: `${rx(crop) * 100}%`, top: `${ry(crop) * 100}%`, width: `${rw(crop) * 100}%`, height: `${rh(crop) * 100}%` }
-  return (
-    <Sheet title={tr('Crop')} onClose={close} width={width + 40}>
-      <div className="crop-stage" style={{ width, height }}>
-        <img src={assetUrl(asset.fileName)} alt="" draggable={false} />
-        <div className="crop-clip"><div className="crop-hole" style={box} /></div>
-        <div className="crop-rect" style={box} onPointerDown={e => drag(e)} />
-        {corners.map(c => <b key={c} className="crop-handle" onPointerDown={e => drag(e, c)} style={{
-          left: `${(rx(crop) + (c.endsWith('Left') ? 0 : rw(crop))) * 100}%`, top: `${(ry(crop) + (c.startsWith('top') ? 0 : rh(crop))) * 100}%`,
-          cursor: c === 'topLeft' || c === 'bottomRight' ? 'nwse-resize' : 'nesw-resize',
-        }} />)}
-      </div>
-      <div className="sheet-footer">
-        <button className="btn" onClick={() => setCrop(rect(0, 0, 1, 1))}>{tr('Reset')}</button>
-        <span className="grow" />
-        <button className="btn" onClick={close}>{tr('Cancel')}</button>
-        <button className="btn primary" onClick={apply}>{tr('Crop')}</button>
-      </div>
-    </Sheet>
-  )
-}
 
 // MARK: Sketch and annotate
 

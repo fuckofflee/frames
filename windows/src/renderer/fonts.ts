@@ -1,5 +1,7 @@
+import { boardTextHTML, hasMarks } from '../shared/boardText'
 import { useEffect, useState } from 'react'
-import type { FontSpecimen } from '../shared/model'
+import type { CanvasItem, FontSpecimen } from '../shared/model'
+import { textSizeOf } from '../shared/model'
 
 const loaded = new Map<string, Promise<void>>()
 export const fontKey = (s: FontSpecimen) => `frames-${s.postScript.replace(/[^a-z0-9]/gi, '_')}`
@@ -25,17 +27,30 @@ export function useFont(s: FontSpecimen): string {
   return s.path ? `'${fontKey(s)}', '${s.family}', sans-serif` : `'${s.family}', sans-serif`
 }
 
+/** The CSS font family of a text element: its own typeface, else the app's. */
+export const textFamily = (font?: string) => (font ? `'${font.replace(/'/g, '')}', var(--font)` : 'var(--font)')
+
+/** The height a text element needs at its own width, in its own typeface. */
+export function measureItem(i: CanvasItem): number {
+  if (!('text' in i.content)) return i.frame[1][1]
+  return measureText(i.content.text._0, textSizeOf(i), i.frame[1][0], { font: i.font, bold: i.bold, italic: i.italic })
+}
+
 /** The height a block of text needs at a given width, measured the way it is shown. */
 let probe: HTMLDivElement | undefined
-export function measureText(text: string, points: number, width: number): number {
+export function measureText(text: string, points: number, width: number, look: { font?: string; bold?: boolean; italic?: boolean } = {}): number {
   if (!probe) {
     probe = document.createElement('div')
     Object.assign(probe.style, { position: 'fixed', left: '-9999px', top: '0', visibility: 'hidden', whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', lineHeight: '1.25', padding: '4px', fontFamily: 'var(--font)' })
     document.body.appendChild(probe)
   }
   probe.style.fontSize = `${points}px`
+  probe.style.fontFamily = textFamily(look.font)
+  probe.style.fontWeight = look.bold ? '700' : ''
+  probe.style.fontStyle = look.italic ? 'italic' : ''
   probe.style.width = `${Math.max(width, 20)}px`
-  probe.textContent = text.endsWith('\n') || text === '' ? text + ' ' : text
+  const shown = text.endsWith('\n') || text === '' ? text + ' ' : text
+  if (hasMarks(shown)) probe.innerHTML = boardTextHTML(shown); else probe.textContent = shown
   return Math.ceil(probe.getBoundingClientRect().height)
 }
 

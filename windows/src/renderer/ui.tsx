@@ -20,7 +20,6 @@ export interface UIState {
   shot?: { sectionID: UUID; frameID: UUID }
   info?: AssetRef
   palette?: { asset: AssetRef; sectionID: UUID; itemID?: UUID }
-  crop?: { sectionID: UUID; itemID: UUID }
   installedFonts?: { sectionID: UUID }
   /** An element to select and bring into view: a board item, a group, a frame or a colour. */
   reveal?: UUID
@@ -49,6 +48,10 @@ const circle = (x: number, y: number, r: number) => `M${x - r} ${y}a${r} ${r} 0 
 const star = 'M12 3.2l2.6 5.5 6 .8-4.4 4.2 1.1 6-5.3-3-5.3 3 1.1-6-4.4-4.2 6-.8z'
 
 const paths: Record<string, string> = {
+  alignCenterText: 'M4 6h16M7 10h10M4 14h16M7 18h10', alignRightText: 'M4 6h16M10 10h10M4 14h16M10 18h10',
+  crop: 'M7 3v14h14M3 7h14v14', info: circle(12, 12, 8.5) + 'M12 11v5.5M12 7.5h.01', sliders: 'M4 7h10M18 7h2M4 17h4M12 17h8' + circle(16, 7, 2) + circle(10, 17, 2),
+  textSmaller: 'M3 18l4-10 4 10M4.500 14.500h5M15 12h6', textLarger: 'M3 18l5-12 5 12M5 13.500h6M15 12h6M18 9v6',
+  scissors: circle(6, 7, 2.500) + circle(6, 17, 2.500) + 'M8 8.500L20 18M8 15.500L20 6', copy: rr(8, 8, 12, 12, 2) + 'M16 8V5.500A1.500 1.500 0 0 0 14.500 4H5.500A1.500 1.500 0 0 0 4 5.500v9A1.500 1.500 0 0 0 5.500 16H8',
   plus: 'M12 5v14M5 12h14', minus: 'M5 12h14', x: 'M6 6l12 12M18 6L6 18', check: 'M5 12.5l4.5 4.5L19 7', ellipsis: 'M5 12h.01M12 12h.01M19 12h.01',
   search: circle(10.5, 10.5, 6.5) + 'M15.5 15.5L20 20',
   gear: circle(12, 12, 3) + 'M10.3 3h3.4l.5 2.6 1.5.9 2.5-.9 1.7 3-2 1.7v1.8l2 1.7-1.7 3-2.5-.9-1.5.9-.5 2.6h-3.4l-.5-2.6-1.5-.9-2.5.9-1.7-3 2-1.7v-1.8l-2-1.7 1.7-3 2.5.9 1.5-.9z',
@@ -96,6 +99,9 @@ const paths: Record<string, string> = {
   checklist: rr(3.5, 4.5, 5, 5, 1) + 'M4.800 7l1.200 1.200 2-2.200M12 7h9M12 17h9' + rr(3.5, 14.5, 5, 5, 1),
   repeat: 'M17 2.500l3 3-3 3M4 11.500v-1A5 5 0 0 1 9 5.500h11M7 21.500l-3-3 3-3M20 12.500v1a5 5 0 0 1-5 5H4',
   wand: 'M4 20L15 9M14 5l1-2 1 2 2 1-2 1-1 2-1-2-2-1zM19 11l.6-1.200 1.200-.6-1.200-.6L19 7.400l-.6 1.200-1.200.6 1.200.6z',
+  fill: circle(12, 12, 8) + 'M12 4v16M12 6.5h5.5M12 10h7.5M12 14h7.5M12 17.5h5.5',
+  rename: 'M4 7h9M4 12h6M4 17h5M14 20l1-4 5.5-5.5 3 3L18 19z',
+  ungroup: 'M4 7V5.500A1.500 1.500 0 0 1 5.500 4H7M17 4h1.500A1.500 1.500 0 0 1 20 5.500V7M20 17v1.500a1.500 1.500 0 0 1-1.500 1.500H17M7 20H5.500A1.500 1.500 0 0 1 4 18.500V17M9 9l6 6M15 9l-6 6',
   dashedRect: 'M4 7V5.500A1.500 1.500 0 0 1 5.500 4H7M10 4h4M17 4h1.500A1.500 1.500 0 0 1 20 5.500V7M20 10v4M20 17v1.500a1.500 1.500 0 0 1-1.500 1.500H17M14 20h-4M7 20H5.500A1.500 1.500 0 0 1 4 18.500V17M4 14v-4',
   branch: 'M6 4v7a4 4 0 0 0 4 4h9M15 11l4 4-4 4', sibling: rr(8, 3, 13, 13, 2.5) + 'M14.500 6.500v6M11.500 9.500h6M5 8v10.500A2.500 2.500 0 0 0 7.500 21H16',
   spacing: 'M3 12h18M6 9l-3 3 3 3M18 9l3 3-3 3M12 4v4M12 16v4', compose: 'M12 4H6.500A2.500 2.500 0 0 0 4 6.500v11A2.500 2.500 0 0 0 6.500 20h11a2.500 2.500 0 0 0 2.500-2.500V12M10 14l.5-3L18 3.500l2.500 2.500L13 13.500z',
@@ -199,6 +205,7 @@ export function useContextMenu() {
   const [at, setAt] = useState<{ x: number; y: number; items: MenuItem[] }>()
   return {
     open: (e: React.MouseEvent, items: MenuItem[]) => { e.preventDefault(); e.stopPropagation(); setAt({ x: e.clientX, y: e.clientY, items }) },
+    openAt: (x: number, y: number, items: MenuItem[]) => setAt({ x, y, items }),
     element: at ? <Menu items={at.items} x={at.x} y={at.y} onClose={() => setAt(undefined)} /> : null,
   }
 }

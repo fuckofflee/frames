@@ -218,7 +218,7 @@ struct SidebarView: View {
         ForEach(project.sections) { section in sectionRow(section, in: project) }
         notesRow(project)
         Menu {
-            ForEach(SectionKind.allCases, id: \.self) { kind in
+            ForEach(SectionKind.addable, id: \.self) { kind in
                 Button { add(kind, to: project) } label: { Label(LocalizedStringKey(kind.title), systemImage: kind.symbol) }
             }
             Divider()

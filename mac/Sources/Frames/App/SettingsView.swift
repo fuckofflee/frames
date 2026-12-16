@@ -10,6 +10,7 @@ struct SettingsView: View {
     @AppStorage(AppBackground.dimKey) private var dim = 0.35
     @AppStorage("language") private var language = "system"
     @AppStorage(Updater.automaticKey) private var checksForUpdates = true
+    @AppStorage(Haptics.preferenceKey) private var trackpadFeedback = true
     @State private var problem: String?
     @AppStorage(AppLogo.fileKey) private var logo = ""
     @State private var logoProblem: String?
@@ -62,6 +63,12 @@ struct SettingsView: View {
                         store.showsShortcuts = true
                     }
                 }
+            }
+
+            Section("Trackpad") {
+                Toggle("Trackpad feedback", isOn: $trackpadFeedback)
+                Text("A tap under your finger when you pick something up or put it down, line it up, zoom, or point at a button.")
+                    .font(.caption).foregroundStyle(.secondary)
             }
 
             Section("Updates") {

@@ -290,10 +290,16 @@ button.list-row:hover { background: var(--softer); }
 .mood-item { position: absolute; }
 .mood-item .swatch { width: 100%; height: 100%; display: flex; align-items: flex-end; font-family: var(--mono); overflow: hidden; }
 .mood-item .text-item, .mood-item .text-edit { width: 100%; padding: 4px; line-height: 1.25; white-space: pre-wrap; overflow-wrap: anywhere; font-family: var(--font); }
+.bt-h1 { font-size: 1.6em; font-weight: 700; } .bt-h2 { font-size: 1.3em; font-weight: 700; } .bt-h3 { font-size: 1.15em; font-weight: 700; }
+.text-item code { font-family: ui-monospace, Consolas, monospace; font-size: 0.92em; }
+.text-item .bt-link { color: var(--accent); cursor: pointer; text-underline-offset: 2px; }
 .mood-item .text-edit { background: transparent; border: 0; border-radius: 0; resize: none; outline: none; overflow: hidden; height: 100%; display: block; }
 .mood-item .specimen { width: 100%; height: 100%; overflow: hidden; padding-top: 2px; }
 .mood-item .specimen small { display: block; font-size: 11px; color: var(--text2); margin-bottom: 4px; }
-.mood-item .specimen div { white-space: pre-wrap; line-height: 1.2; }
+.mood-item .specimen-pair { display: flex; gap: 6px; align-items: stretch; height: calc(100% - 20px); }
+.mood-item .specimen-pair > div { flex: 1 1 0; min-width: 0; white-space: pre-wrap; line-height: 1.2; padding: 8px; border-radius: 6px; overflow: hidden; border: 0.5px solid rgba(128, 128, 128, 0.3); }
+.mood-item .specimen-light { background: #fff; color: #000; }
+.mood-item .specimen-dark { background: #000; color: #fff; }
 .mood-over { position: absolute; inset: 0; pointer-events: none; z-index: 4; }
 .mood-over .outline { position: absolute; border: 1px solid var(--text3); }
 .mood-pending { position: absolute; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; border-radius: 6px; border: 1px dashed var(--text3); background: color-mix(in srgb, var(--card) 85%, transparent); color: var(--text2); font-size: 11px; font-weight: 500; font-variant-numeric: tabular-nums; text-align: center; overflow: hidden; animation: pending-in .22s ease-out; }
@@ -491,6 +497,7 @@ button.list-row:hover { background: var(--softer); }
 .note-editor .h3 { font-size: 1.15em; font-weight: 700; }
 .note-editor .h4, .note-editor .h5, .note-editor .h6 { font-weight: 700; }
 .note-editor .hmark, .note-editor .mark { color: var(--text3); font-weight: 400; }
+.note-editor .nl:not(.caret) .hm { font-size: 0; }
 .note-editor .bullet { color: var(--text2); }
 .note-editor .quote { color: var(--text2); border-left: 3px solid var(--accent); padding-left: 10px; }
 .note-editor .accent { color: transparent; }
@@ -518,6 +525,8 @@ button.list-row:hover { background: var(--softer); }
 /* Mind maps */
 .mood-branches { position: absolute; left: 0; top: 0; pointer-events: none; overflow: visible; }
 .mood-branches .pulling { stroke-dasharray: 6 5; }
+.mood-branches .hit { pointer-events: stroke; cursor: pointer; }
+.mood-branches .chosen { opacity: .45; }
 .mood.gliding .mood-item { transition: left .38s cubic-bezier(.3, 1.25, .5, 1), top .38s cubic-bezier(.3, 1.25, .5, 1); }
 .mood.gliding .mood-branches path { transition: d .38s cubic-bezier(.3, 1.25, .5, 1); }
 .mood-item.lifted { transform: scale(1.04); filter: drop-shadow(0 6px 14px rgba(0,0,0,.25)); z-index: 3; transition: transform .15s, opacity .15s; }
@@ -543,7 +552,8 @@ button.list-row:hover { background: var(--softer); }
 .mood-over .fold { position: absolute; min-width: 18px; height: 18px; margin: -9px 0 0 -9px; padding: 0 4px; border-radius: 9px; color: #fff; font-size: 10px; font-weight: 700; line-height: 18px; text-align: center; pointer-events: auto; box-shadow: 0 1px 2px rgba(0,0,0,.3); font-variant-numeric: tabular-nums; }
 .mood-over .branch-handle { position: absolute; width: 18px; height: 18px; margin: -9px 0 0 -9px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: var(--accent-ink); pointer-events: auto; box-shadow: 0 1px 2px rgba(0,0,0,.3); cursor: grab; }
 .mood-over .branch-handle::after { content: ''; position: absolute; inset: -4px; border-radius: 50%; }
-.mood-over .group-frame { position: absolute; border: 1.2px dashed color-mix(in srgb, var(--group) 50%, transparent); background: color-mix(in srgb, var(--group) 7%, transparent); }
+.mood-over .group-frame { position: absolute; border: 1.2px dashed color-mix(in srgb, var(--group) 50%, transparent); }
+.mood > .group-fill-box { position: absolute; pointer-events: none; }
 .mood-over .group-frame.picked { border: 2px dashed color-mix(in srgb, var(--group) 90%, transparent); }
 .mood-over .group-name { position: absolute; left: 10px; top: -24px; height: 20px; padding: 0 8px; border-radius: 10px; font-size: 12px; font-weight: 600; line-height: 20px; white-space: nowrap; max-width: 260px; overflow: hidden; text-overflow: ellipsis;
   color: var(--group); background: color-mix(in srgb, var(--group) 15%, var(--card)); pointer-events: auto; cursor: grab; }
@@ -591,3 +601,65 @@ button.list-row:hover { background: var(--softer); }
 
 /* Rules further up set their own colours, so the selected look is stated again where it was being lost. */
 .draw-bar .tool.sel, .float-control .pin.sel, .tag-chip.sel, .note-row.sel { background: var(--sel-bg); color: var(--sel-ink); }
+
+/* The bar above the selection: settings where they are useful. */
+.floating-bar.selection-bar { position: static; height: 0; padding: 0; border: 0; background: none; box-shadow: none; backdrop-filter: none; }
+.selection-bar-inner { position: absolute; z-index: 7; transform: translate(-50%, -50%); height: 34px; padding: 0 12px; border-radius: 17px; display: flex; align-items: center; gap: 10px;
+  background: var(--bar, var(--menu)); border: 1px solid var(--hair); box-shadow: var(--shadow); backdrop-filter: blur(30px); color: var(--text2); white-space: nowrap; }
+.selection-bar-inner .icon-btn { width: 24px; height: 24px; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; }
+.selection-bar-inner .icon-btn.sel { background: var(--sel-bg); color: var(--sel-ink); box-shadow: none; }
+.selection-bar-inner .colour-dot { width: 16px; height: 16px; border-radius: 50%; border: 1px solid var(--softer); flex: none; }
+.selection-bar-inner .points { font-variant-numeric: tabular-nums; min-width: 18px; text-align: center; font-size: 12px; }
+.selection-bar-inner .style-menu { font-size: 12px; max-width: 110px; overflow: hidden; text-overflow: ellipsis; }
+.selection-bar-inner .group-fill { width: 70px; }
+.selection-bar-inner .bar-icon { display: inline-flex; color: var(--text3); margin-right: -6px; }
+.selection-bar-inner .sep { width: 1px; height: 14px; background: var(--softer); flex: none; }
+.text-settings { display: flex; flex-direction: column; gap: 10px; font-size: 12px; }
+.text-settings .row { display: flex; align-items: center; gap: 8px; }
+.text-settings label.row select { flex: 1; min-width: 0; }
+.text-settings label.row input[type=number] { width: 60px; }
+.text-settings .tools .tool { width: 28px; height: 24px; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; }
+.text-settings .tools .tool:hover:not(.sel) { background: var(--soft); }
+.text-settings .sep { width: 1px; height: 16px; background: var(--softer); }
+.text-settings hr { border: 0; border-top: 1px solid var(--hair); margin: 2px 0; width: 100%; }
+.text-settings .styles-head { justify-content: space-between; }
+.text-settings .styles-head .link { display: inline-flex; align-items: center; gap: 4px; text-decoration: none; color: var(--text2); align-self: auto; }
+.text-settings .style-list { display: flex; flex-direction: column; gap: 2px; max-height: 220px; overflow: auto; }
+.text-settings .style-row { display: flex; align-items: center; gap: 4px; }
+.text-settings .style-row input { flex: 1; }
+.text-settings .style-apply { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 8px; border-radius: 6px; text-align: left; }
+.text-settings .style-apply span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.text-settings .style-apply small { color: var(--text3); flex: none; }
+.text-settings .style-apply.sel small { color: inherit; }
+.text-settings .style-apply:hover:not(.sel) { background: var(--soft); }
+.text-settings .faint { color: var(--text3); }
+.floating-bar .mind-toggle { width: 26px; height: 22px; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; }
+.floating-bar .mind-toggle.sel { background: var(--sel-bg); color: var(--sel-ink); box-shadow: none; }
+
+/* Mind map mode: the edge of what is under the pointer thickens a lot; pull from it to draw a string. Mostly outside, so grabbing the element still moves it. */
+.mood-item .edge { position: absolute; inset: calc(-2px / var(--zoom, 1)); z-index: 2; cursor: crosshair;
+  --band: calc(8px / var(--zoom, 1)); /* 2 outside + 6 inside: the width of the thick outline */
+  clip-path: polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, var(--band) var(--band), var(--band) calc(100% - var(--band)), calc(100% - var(--band)) calc(100% - var(--band)), calc(100% - var(--band)) var(--band), var(--band) var(--band)); }
+.mood.mind:not(.drawing) .mood-item:hover::after { content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 1;
+  border: calc(6px / var(--zoom, 1)) solid color-mix(in srgb, var(--accent) 75%, transparent); border-radius: calc(6px / var(--zoom, 1)); }
+/* Quick Look: the picture preview window */
+.peek { position: fixed; inset: 0; display: flex; flex-direction: column; background: var(--canvas); }
+.peek-bar { height: 44px; flex: none; display: flex; align-items: center; gap: 8px; padding: 0 10px; border-bottom: 1px solid var(--hair); background: var(--bar); }
+.peek.win .peek-bar { padding-right: 150px; }
+.peek.full-screen .peek-bar { padding-right: 10px; }
+.peek-tools { display: flex; align-items: center; gap: 2px; flex: none; }
+.peek-tools .icon-btn.on { background: var(--sel-bg); color: var(--sel-ink); }
+.peek-title { flex: 1; text-align: center; font-weight: 600; font-size: 12.5px; }
+.peek-zoom { margin-left: 8px; font-weight: 400; color: var(--text2); font-variant-numeric: tabular-nums; }
+.peek-open { height: 24px; padding: 0 10px; border-radius: 7px; background: var(--soft); border: 1px solid var(--hair); font-size: 12px; }
+.peek-open:hover { background: var(--softer); }
+.peek-stage { position: relative; flex: 1; min-height: 0; display: grid; place-items: center; overflow: hidden; }
+.peek-stage.zoomed { cursor: grab; }
+.peek-stage.zoomed:active { cursor: grabbing; }
+.peek-media { display: block; max-width: none; object-fit: contain; }
+.peek-failed { font-size: 12px; }
+.peek-grid { position: absolute; inset: 0; overflow: auto; padding: 14px; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; align-content: start; }
+.peek-cell { position: relative; aspect-ratio: 4 / 3; border-radius: 9px; background: var(--soft); overflow: hidden; }
+.peek-cell:hover { background: var(--softer); }
+.peek-cell.on { background: var(--sel-bg); }
+.peek-cell img, .peek-cell video { position: absolute; inset: 4px; width: calc(100% - 8px); height: calc(100% - 8px); object-fit: contain; border-radius: 6px; }

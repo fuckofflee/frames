@@ -1,3 +1,4 @@
+import { boardTextHTML, linking, plainBoardText, unlinking, unlinkingTo } from '../src/shared/boardText'
 import { readFileSync, readdirSync } from 'node:fs'
 import { resolveLanguage, setLanguage, tr } from '../src/shared/i18n'
 import table from '../src/shared/translations.json'
@@ -13,7 +14,7 @@ import {
 } from '../src/shared/model'
 import {
   align, autoArrange, boardLayout, distribute, drawStroke, eraseAt, expandGroups, group, gridMetrics, layoutFrameAt, layoutInsertion,
-  layoutSlot, placement, rect, resizeTurned, rx, ry, rw, rh, snapRect, turnedBounds, ungroup, addSpecimens, arrangeLines, itemBounds, zoomed, toCanvas,
+  layoutSlot, placement, rect, resizeTurned, cropResize, rx, ry, rw, rh, snapRect, turnedBounds, ungroup, addSpecimens, arrangeLines, itemBounds, zoomed, toCanvas,
   onScreen, toStored, transfer, elementsOf, placeElements, scaleItems, clampScale,
 } from '../src/shared/board'
 import { arenaBlockID, arenaSlug, pinterestCandidates, isPinPage, arenaMedia } from '../src/shared/web'
@@ -146,6 +147,19 @@ describe('moodboard', () => {
       expect(rw(out) / rh(out)).toBeCloseTo(2, 3)
     }
     expect(rw(turnedBounds(r, 90))).toBeCloseTo(100, 3)
+  })
+  it('stretches with Shift and crops with Alt, the picture staying put', () => {
+    const r = rect(100, 100, 200, 100)
+    const free = resizeTurned(r, 'bottomRight', [50, -20], 0, true)
+    expect([rx(free), ry(free), rw(free), rh(free)]).toEqual([100, 100, 250, 80])
+    // Crop from the left: the frame narrows, the picture does not move.
+    const a = cropResize(r, 'topLeft', [50, 10], 0)
+    expect([rx(a.frame), ry(a.frame), rw(a.frame), rh(a.frame)]).toEqual([150, 110, 150, 90])
+    expect(a.crop).toEqual(rect(0.25, 0.1, 0.75, 0.9))
+    // Dragging back out stops at the picture's edge and shows it whole again.
+    const b = cropResize(a.frame, 'topLeft', [-500, -500], 0, a.crop)
+    expect([rx(b.frame), ry(b.frame), rw(b.frame), rh(b.frame)]).toEqual([100, 100, 200, 100])
+    expect(b.crop).toBeUndefined()
   })
   it('places pictures keeping proportions and zooms about a point', () => {
     const a = [ref(4000, 1000), ref(1000, 3000), ref(500, 500)]
@@ -430,5 +444,27 @@ describe('release notes', () => {
     expect(whatsNew("## What's new\n- One\n\n## Choose your download")).toBe('• One')
     expect(whatsNew([{ version: '1', note: '- Two' }])).toBe('• Two')
     expect(whatsNew(null)).toBe('')
+  })
+})
+
+describe('links in board texts', () => {
+  const id = '11111111-2222-3333-4444-555555555555'
+  const url = `frames://element/AAAAAAAA-0000-0000-0000-000000000000/${id}`
+  it('links the chosen words, leaving spaces outside', () => {
+    expect(linking('see the blue sky', 3, 13, url)).toBe(`see [the blue](${url}) sky`)
+  })
+  it('replaces a link the words touch', () => {
+    const once = linking('a red car', 2, 5, url)
+    expect(linking(once, 3, 5, 'https://x.y')).toBe('a [red](https://x.y) car')
+  })
+  it('removes links', () => {
+    const once = linking('a red car', 2, 5, url)
+    expect(unlinking(once, 4, 4)).toBe('a red car')
+    expect(unlinkingTo(once, id)).toBe('a red car')
+  })
+  it('shows the words only, with the address kept for a click', () => {
+    const once = linking('a red car', 2, 5, url)
+    expect(plainBoardText(once)).toBe('a red car')
+    expect(boardTextHTML(once)).toContain(`data-blink="${url}"`)
   })
 })

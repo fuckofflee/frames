@@ -6,7 +6,6 @@ enum BoardSheet: Identifiable {
     case info(AssetRef)
     case palette(AssetRef, item: UUID?)
     case shot(frame: UUID)
-    case crop(item: UUID)
     case sketch(frame: UUID)
 
     var id: String {
@@ -14,7 +13,6 @@ enum BoardSheet: Identifiable {
         case .info(let a): "info-\(a.fileName)"
         case .palette(let a, _): "palette-\(a.fileName)"
         case .shot(let id): "shot-\(id)"
-        case .crop(let id): "crop-\(id)"
         case .sketch(let id): "sketch-\(id)"
         }
     }
@@ -154,83 +152,6 @@ struct PaletteSheet: View {
 @MainActor func copyText(_ string: String) {
     NSPasteboard.general.clearContents()
     NSPasteboard.general.setString(string, forType: .string)
-}
-
-/// Chooses the visible part of an image or video. The file itself is never changed.
-struct CropSheet: View {
-    @Environment(\.dismiss) private var dismiss
-    let asset: AssetRef
-    let apply: (CGRect?) -> Void
-    @State private var crop: CGRect
-    @State private var start: CGRect?
-
-    init(asset: AssetRef, current: CGRect?, apply: @escaping (CGRect?) -> Void) {
-        self.asset = asset
-        self.apply = apply
-        _crop = State(initialValue: current ?? CGRect(x: 0, y: 0, width: 1, height: 1))
-    }
-
-    private var size: CGSize {
-        let a = asset.aspectRatio
-        return a > 600 / 420 ? CGSize(width: 600, height: 600 / a) : CGSize(width: 420 * a, height: 420)
-    }
-
-    var body: some View {
-        VStack(spacing: 16) {
-            ZStack(alignment: .topLeading) {
-                // A video plays while it is cropped, so the framing can be judged in motion.
-                MediaView(asset: asset, size: size, autoplay: asset.isVideo ? .init(playing: true, muted: true) : nil)
-                let r = CGRect(x: crop.minX * size.width, y: crop.minY * size.height,
-                               width: crop.width * size.width, height: crop.height * size.height)
-                Path { p in p.addRect(CGRect(origin: .zero, size: size)); p.addRect(r) }
-                    .fill(.black.opacity(0.55), style: FillStyle(eoFill: true))
-                    .allowsHitTesting(false)
-                Rectangle().fill(.white.opacity(0.001)).overlay(Rectangle().strokeBorder(.white, lineWidth: 1))
-                    .frame(width: r.width, height: r.height)
-                    .offset(x: r.minX, y: r.minY)
-                    .gesture(drag { c, dx, dy in
-                        CGRect(x: min(max(c.minX + dx, 0), 1 - c.width), y: min(max(c.minY + dy, 0), 1 - c.height),
-                               width: c.width, height: c.height)
-                    })
-                ForEach(Corner.allCases, id: \.self) { corner in
-                    Rectangle().fill(.white).frame(width: 12, height: 12)
-                        .shadow(radius: 2)
-                        .position(x: corner.isLeft ? r.minX : r.maxX, y: corner.isTop ? r.minY : r.maxY)
-                        .gesture(drag { c, dx, dy in
-                            let minX = corner.isLeft ? min(max(c.minX + dx, 0), c.maxX - 0.05) : c.minX
-                            let maxX = corner.isLeft ? c.maxX : max(min(c.maxX + dx, 1), c.minX + 0.05)
-                            let minY = corner.isTop ? min(max(c.minY + dy, 0), c.maxY - 0.05) : c.minY
-                            let maxY = corner.isTop ? c.maxY : max(min(c.maxY + dy, 1), c.minY + 0.05)
-                            return CGRect(x: minX, y: minY, width: maxX - minX, height: maxY - minY)
-                        })
-                }
-            }
-            .frame(width: size.width, height: size.height)
-            .coordinateSpace(name: "crop")
-            HStack {
-                Button("Reset") { crop = CGRect(x: 0, y: 0, width: 1, height: 1) }
-                Spacer()
-                Button("Cancel") { dismiss() }.keyboardShortcut(.cancelAction)
-                Button("Crop") {
-                    apply(crop.width > 0.999 && crop.height > 0.999 ? nil : crop)
-                    dismiss()
-                }
-                .keyboardShortcut(.defaultAction)
-            }
-        }
-        .padding(20)
-        .frame(width: max(size.width + 40, 360))
-    }
-
-    private func drag(_ change: @escaping (CGRect, CGFloat, CGFloat) -> CGRect) -> some Gesture {
-        DragGesture(minimumDistance: 0, coordinateSpace: .named("crop"))
-            .onChanged { v in
-                let from = start ?? crop
-                start = from
-                crop = change(from, v.translation.width / size.width, v.translation.height / size.height)
-            }
-            .onEnded { _ in start = nil }
-    }
 }
 
 /// "Copy To" and "Move To" menus listing every other section.

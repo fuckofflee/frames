@@ -256,7 +256,7 @@ extension Project {
                 if let item = board.items.first(where: { $0.id == eid }) {
                     let (kind, title): (NoteLinkTarget.Kind, String) = switch item.content {
                     case .image(let a): (a.isVideo ? .video : .image, item.note)
-                    case .text(let s, _): (.text, s)
+                    case .text(let s, _): (.text, BoardText.plain(s))
                     case .swatch(let hex): (.swatch, hex)
                     case .drawing: (.drawing, item.note)
                     case .font(let f): (.font, f.title)
@@ -286,8 +286,10 @@ extension Project {
     }
 
     /// Gives notes new identities and points their links at the renewed ids.
-    mutating func renewNotes(_ ids: [UUID: UUID]) {
-        guard var all = notes else { return }
+    /// Returns every old id with its new one, notes included.
+    @discardableResult
+    mutating func renewNotes(_ ids: [UUID: UUID]) -> [UUID: UUID] {
+        guard var all = notes else { return ids }
         var map = ids
         for i in all.indices {
             let new = UUID()
@@ -296,5 +298,6 @@ extension Project {
         }
         for i in all.indices { all[i].text = NoteMarkup.renaming(all[i].text, map) }
         notes = all
+        return map
     }
 }

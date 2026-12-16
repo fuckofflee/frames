@@ -12,12 +12,13 @@ const groups: [string, [string, string][]][] = [
   ['Boards', [
     ['Copy, cut, paste', 'Ctrl+C  Ctrl+X  Ctrl+V'], ['Select All', 'Ctrl+A'], ['Duplicate', 'Ctrl+D'],
     ['Group', 'Ctrl+G'], ['Ungroup', 'Ctrl+Shift+G'], ['Delete', 'Delete'],
+    ['Quick Look at the selected pictures', 'Space'],
     ['Move by 1 point, or 10 with Shift', '← ↑ → ↓'], ['Bring to Front', ']'], ['Send to Back', '['],
     ['One layer up or down; hold for the top or bottom', '+  −'], ['Zoom in, out, actual size', 'Ctrl+=  Ctrl+−  Ctrl+0'],
     ['Show everything', 'Shift+1'], ['Zoom to the selection', 'Shift+2'],
     ['Move around the board', 'Alt+drag'],
   ]],
-  ['Mind Map', [['Add Branch', 'Tab'], ['Add Sibling', 'Enter'], ['Frame as Group', 'Ctrl+G'], ['Go to the next idea', '← ↑ → ↓']]],
+  ['Mind Map', [['Add Branch', 'Tab'], ['Add Sibling', 'Enter'], ['Go to the next idea', '← ↑ → ↓']]],
   ['Storyboard', [['Previous or next frame', '←  →'], ['Pick several frames', 'Ctrl+click  Shift+click'], ['Duplicate', 'Ctrl+D'], ['Present from the selected frame', 'Space'], ['Delete', 'Delete']]],
   ['Notes', [['Link', 'Ctrl+K'], ['Blocks: headings, lists, quotes', '/'], ['Bold, italic', 'Ctrl+B  Ctrl+I'], ['Highlight', 'Ctrl+Shift+H'], ['To-do', 'Ctrl+Shift+L']]],
 ]

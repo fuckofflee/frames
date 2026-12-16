@@ -10,7 +10,7 @@ import { assetUrl, firstPicture } from './media'
 import { paintStrokes } from './strokes'
 import { ensureFont, fontKey } from './fonts'
 import { endTextEditing } from './ui'
-import { branchColor, branchPath, branchWidth, depthOf, groupFrameRect, hiddenIDs, isMindMap, nodeShape, parentOf } from '../shared/mindmap'
+import { branchColor, branchPath, branchWidth, depthOf, groupFill, groupFrameRect, hiddenIDs, isMindMap, nodeShape, parentOf } from '../shared/mindmap'
 
 const esc = (s: string) => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!)
 const safeName = (s: string) => s.replace(/[\\/:*?"<>|]/g, '-').trim() || 'Frames'
@@ -90,7 +90,7 @@ export async function renderMoodboard(board: Moodboard, isDark: boolean): Promis
     const box = groupFrameRect(members.map(i => i.frame))
     ctx.save()
     ctx.beginPath(); ctx.roundRect(rx(box), ry(box), rw(box), rh(box), 14)
-    ctx.globalAlpha = 0.07; ctx.fillStyle = g.color; ctx.fill()
+    ctx.globalAlpha = groupFill(g); ctx.fillStyle = g.color; ctx.fill()
     ctx.globalAlpha = 0.5; ctx.strokeStyle = g.color; ctx.lineWidth = 1.2; ctx.setLineDash([6, 4]); ctx.stroke()
     ctx.globalAlpha = 1; ctx.setLineDash([])
     if (g.name) write(ctx, g.name, rx(box) + 18, ry(box) - 20, 240, 12, g.color)

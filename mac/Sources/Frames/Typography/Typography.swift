@@ -24,12 +24,25 @@ struct FontSpecimenView: View {
             Text(specimen.title + (available ? "" : String(localized: " (file not found)")))
                 .font(.system(size: 11 * min(scale, 1.6)))
                 .foregroundStyle(.secondary)
-            Text(specimen.sample)
-                .font(Font(FontLoader.font(specimen, size: max(specimen.points * scale, 1))))
-                .lineLimit(nil)
-                .fixedSize(horizontal: false, vertical: true)
+            // Black on white and white on black side by side: type looks heavier light on dark.
+            HStack(alignment: .top, spacing: 6 * scale) {
+                sample(ink: .black, paper: .white)
+                sample(ink: .white, paper: .black)
+            }
         }
         .padding(.top, 2)
+    }
+
+    private func sample(ink: Color, paper: Color) -> some View {
+        Text(specimen.sample)
+            .font(Font(FontLoader.font(specimen, size: max(specimen.points * scale, 1))))
+            .foregroundStyle(ink)
+            .lineLimit(nil)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(8 * scale)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .background(RoundedRectangle(cornerRadius: 6 * scale, style: .continuous).fill(paper))
+            .overlay(RoundedRectangle(cornerRadius: 6 * scale, style: .continuous).strokeBorder(.gray.opacity(0.3), lineWidth: 0.5))
     }
 }
 

@@ -171,6 +171,10 @@ struct StoryboardView: View {
             Button("Remove Scene Heading") { setScene(frame.id, nil) }
         }
         Button("Present from Here") { present(from: frame.id) }
+        // Every frame, from this one: the arrow keys step through the storyboard.
+        Button("Quick Look") {
+            Peek.shared.show(board.frames.map(\.asset), store: store, at: board.frames.firstIndex { $0.id == frame.id } ?? 0)
+        }
         Button("Colour Palette…") { sheet = .palette(frame.asset, item: nil) }
         Button("Details & Tags…") { sheet = .info(frame.asset) }
         Divider()
@@ -188,7 +192,6 @@ struct StoryboardView: View {
         case .info(let asset): InfoSheet(asset: asset)
         case .palette(let asset, _): PaletteSheet(asset: asset) { addPalette($0) }
         case .shot(let id): ShotSheet(shot: shotBinding(id))
-        case .crop: EmptyView()
         case .sketch(let id): SketchSheet(projectID: projectID, sectionID: sectionID, frameID: id)
         }
     }
@@ -227,10 +230,8 @@ struct StoryboardView: View {
     private func reorderGesture(_ id: UUID, index: Int, layout: BoardLayout) -> some Gesture {
         DragGesture(minimumDistance: 5, coordinateSpace: .named(Self.space))
             .onChanged { value in
-                if reorder == nil { select(id) }
-                reorder = Reorder(id: id, start: index,
-                                  target: layout.slot(at: value.location),
-                                  translation: value.translation)
+                if reorder == nil { select(id); Haptics.grab() }
+                reorder = Reorder(id: id, start: index, target: layout.slot(at: value.location), translation: value.translation)
                 // Over a note or another board in another area.
                 let mouse = NSEvent.mouseLocation
                 let toNote = NoteDropTargets.shared.hover(at: mouse, link: noteLink(id))
@@ -240,6 +241,7 @@ struct StoryboardView: View {
             }
             .onEnded { _ in
                 guard let finished = reorder else { return }
+                Haptics.drop()
                 if outside {
                     let mouse = NSEvent.mouseLocation
                     let frame = board.frames.first { $0.id == id }
@@ -346,6 +348,7 @@ struct StoryboardView: View {
             } label: {
                 Image(systemName: board.soundtrack == nil ? "music.note" : "music.note.list")
             }
+            .hoverHighlight()
             .help("Animatic soundtrack")
             Menu {
                 Button("Storyboard PDF…") { FileActions.exportSection(store: store) }
@@ -355,6 +358,7 @@ struct StoryboardView: View {
             } label: {
                 Image(systemName: "square.and.arrow.up")
             }
+            .hoverHighlight()
             .help("Export")
             Divider().frame(height: 14)
             Menu(board.aspect.label) {
@@ -363,6 +367,7 @@ struct StoryboardView: View {
                 }
                 .pickerStyle(.inline)
             }
+            .hoverHighlight()
             .help("Aspect ratio of every frame")
             Menu {
                 Picker("Frame size", selection: setting(\.frameSize)) {
@@ -372,6 +377,7 @@ struct StoryboardView: View {
             } label: {
                 Image(systemName: "square.grid.2x2")
             }
+            .hoverHighlight()
             .help("Frame size")
             BarButton(symbol: board.showsNotes ? "text.below.photo.fill" : "text.below.photo",
                       help: board.showsNotes ? "Hide descriptions" : "Show descriptions") {

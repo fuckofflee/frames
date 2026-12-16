@@ -11,6 +11,8 @@ struct AssetImage: View {
     let asset: AssetRef
     let size: CGSize
     var fill = false
+    /// Drawn to the box's own proportions, pulled out of shape if they differ.
+    var stretch = false
 
     @State private var loaded: (name: String, image: CGImage)?
     /// Bumped when the full picture behind a preview arrives, to decode again.
@@ -20,7 +22,7 @@ struct AssetImage: View {
         // When filling, the image can overflow the box along one axis.
         let box = size.width / max(size.height, 1)
         let long: CGFloat
-        if fill {
+        if fill || stretch {
             let width = max(size.width, size.height * asset.aspectRatio)
             long = max(width, width / asset.aspectRatio)
         } else {
@@ -30,6 +32,9 @@ struct AssetImage: View {
         }
         return ThumbnailCache.bucket(for: long * displayScale)
     }
+
+    /// The box's own proportions, which a stretched picture takes.
+    private var boxRatio: CGFloat { size.width / max(size.height, 1) }
 
     private var isGIF: Bool { asset.fileName.lowercased().hasSuffix(".gif") }
 
@@ -43,14 +48,14 @@ struct AssetImage: View {
                         .resizable()
                         // GIFs are pixel art more often than not: enlarged without smoothing.
                         .interpolation(isGIF ? .none : .high)
-                        .aspectRatio(contentMode: fill ? .fill : .fit)
+                        .aspectRatio(stretch ? boxRatio : nil, contentMode: fill || stretch ? .fill : .fit)
                         // A GIF moves: played in its place. The still stays only for its size, hidden,
                         // or it would show through the transparent parts of later frames.
                         .opacity(isGIF ? 0 : 1)
                         .overlay {
                             if isGIF {
                                 AnimatedPicture(url: store.assets.url(for: asset))
-                                    .aspectRatio(asset.aspectRatio, contentMode: fill ? .fill : .fit)
+                                    .aspectRatio(stretch ? boxRatio : asset.aspectRatio, contentMode: fill || stretch ? .fill : .fit)
                             }
                         }
                 } else {

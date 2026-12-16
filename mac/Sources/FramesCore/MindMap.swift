@@ -18,11 +18,19 @@ public struct GroupStyle: Codable, Identifiable, Equatable, Sendable {
     public var name: String
     /// "#RRGGBB"
     public var color: String
+    /// How strongly the frame is filled with its colour, 0...1. Nil is the light default.
+    public var opacity: Double?
 
-    public init(id: UUID, name: String, color: String) {
+    public static let defaultOpacity = 0.07
+
+    /// The fill's alpha.
+    public var fill: Double { opacity ?? Self.defaultOpacity }
+
+    public init(id: UUID, name: String, color: String, opacity: Double? = nil) {
         self.id = id
         self.name = name
         self.color = color
+        self.opacity = opacity
     }
 }
 
@@ -277,7 +285,9 @@ extension Moodboard {
             group = UUID()
             for id in ids { update(id) { $0.groupID = group } }
         }
-        var styles = (groupStyles ?? []).filter { $0.id != group }
+        // A group already framed keeps its name and look.
+        if groupStyles?.contains(where: { $0.id == group }) == true { return group }
+        var styles = groupStyles ?? []
         styles.append(GroupStyle(id: group, name: name, color: color))
         groupStyles = styles
         return group

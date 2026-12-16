@@ -1,4 +1,5 @@
 // Notes kept with a project, and the links in them to boards. Mirrors FramesCore/Notes.swift.
+import { plainBoardText } from './boardText'
 import { AssetRef, Note, Project, UUID, isVideo, moodboardOf, paletteOf, storyboardOf, uuid } from './model'
 
 /** Seconds since 1 January 2001, the way Swift writes a date. */
@@ -173,7 +174,7 @@ export function linkTarget(p: Project, l: NoteLink): LinkTarget | undefined {
       const c = item.content
       const asset = 'image' in c ? c.image._0 : undefined
       const [kind, title]: [TargetKind, string] = 'image' in c ? [isVideo(c.image._0) ? 'video' : 'image', item.note]
-        : 'text' in c ? ['text', c.text._0] : 'swatch' in c ? ['swatch', c.swatch._0] : 'drawing' in c ? ['drawing', item.note]
+        : 'text' in c ? ['text', plainBoardText(c.text._0)] : 'swatch' in c ? ['swatch', c.swatch._0] : 'drawing' in c ? ['drawing', item.note]
         : ['font', c.font._0.style && c.font._0.style !== 'Regular' ? `${c.font._0.family} ${c.font._0.style}` : c.font._0.family]
       return { kind, title, sectionName: section.name, asset }
     }

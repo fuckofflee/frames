@@ -1,14 +1,17 @@
-import { webContents, type BrowserWindow } from 'electron'
+import { BrowserWindow, webContents } from 'electron'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 /** Development only: runs the steps in the file named by FRAMES_TEST_STEPS and saves screenshots. */
 export async function runTestSteps(win: BrowserWindow) {
   const out = process.env.FRAMES_TEST_OUT!
-  const steps: { wait?: number; eval?: string; shot?: string; width?: number; height?: number; click?: [number, number] | string; key?: string; modifiers?: string[]; chars?: string; drag?: string; button?: 'left' | 'right'; guestKeys?: string[] }[] =
+  const steps: { wait?: number; eval?: string; shot?: string; width?: number; height?: number; click?: [number, number] | string; key?: string; modifiers?: string[]; chars?: string; drag?: string; button?: 'left' | 'right'; guestKeys?: string[]; peek?: boolean }[] =
     process.env.FRAMES_TEST_STEPS ? JSON.parse(readFileSync(process.env.FRAMES_TEST_STEPS, 'utf8')) : [{ wait: 1500, shot: 'start' }]
   win.setSize(1280, 820)
+  const main = win
   for (const s of steps) {
+    // `peek`: the step acts on the picture preview window instead.
+    win = (s.peek && BrowserWindow.getAllWindows().find(w => w.webContents.getURL().endsWith('#peek'))) || main
     if (s.width && s.height) win.setSize(s.width, s.height)
     if (s.wait) await new Promise(r => setTimeout(r, s.wait))
     if (s.eval) {
@@ -26,13 +29,15 @@ export async function runTestSteps(win: BrowserWindow) {
     if (s.drag) {
       const [x1, y1, x2, y2] = (await win.webContents.executeJavaScript(s.drag) as number[]).map(Math.round)
       win.webContents.sendInputEvent({ type: 'mouseMove', x: x1, y: y1 })
-      win.webContents.sendInputEvent({ type: 'mouseDown', x: x1, y: y1, button: 'left', clickCount: 1 })
+      // `modifiers` are held for the whole drag, as Shift or Alt would be.
+      const modifiers = s.modifiers as Electron.MouseInputEvent['modifiers']
+      win.webContents.sendInputEvent({ type: 'mouseDown', x: x1, y: y1, button: 'left', clickCount: 1, modifiers })
       for (let i = 1; i <= 12; i++) {
         await new Promise(r => setTimeout(r, 30))
-        win.webContents.sendInputEvent({ type: 'mouseMove', x: Math.round(x1 + (x2 - x1) * i / 12), y: Math.round(y1 + (y2 - y1) * i / 12), button: 'left' } as Electron.MouseInputEvent)
+        win.webContents.sendInputEvent({ type: 'mouseMove', x: Math.round(x1 + (x2 - x1) * i / 12), y: Math.round(y1 + (y2 - y1) * i / 12), button: 'left', modifiers } as Electron.MouseInputEvent)
       }
       if (s.shot) writeFileSync(join(out, `${s.shot}-held.png`), (await win.webContents.capturePage()).toPNG())
-      win.webContents.sendInputEvent({ type: 'mouseUp', x: x2, y: y2, button: 'left', clickCount: 1 })
+      win.webContents.sendInputEvent({ type: 'mouseUp', x: x2, y: y2, button: 'left', clickCount: 1, modifiers })
     }
     if (s.key) for (const type of ['keyDown', 'keyUp'] as const) win.webContents.sendInputEvent({ type, keyCode: s.key, modifiers: s.modifiers as Electron.KeyboardInputEvent['modifiers'] })
     // Text typed a character at a time, as a keyboard would.

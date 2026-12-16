@@ -9,6 +9,7 @@ import { spawn } from 'node:child_process'
 import { release, tmpdir } from 'node:os'
 import JSZip from 'jszip'
 import { runTestSteps } from './testHarness'
+import { setUpPeek } from './peek'
 import { checkAtStart, checkForUpdates } from './updater'
 import { roundedShape } from '../shared/shape'
 
@@ -246,6 +247,11 @@ ipcMain.handle('clipboard:image', async (_e, png: ArrayBuffer) => {
   if (nativeImage.createFromBuffer(Buffer.from(png)).isEmpty()) throw new Error('not a picture')
   await clipboard.write([new ClipboardItem({ 'image/png': new Blob([png], { type: 'image/png' }) })])
 })
+ipcMain.handle('edit:command', (e, command: string) => {
+  const page = e.sender
+  if (command === 'cut') page.cut(); else if (command === 'copy') page.copy()
+  else if (command === 'paste') page.paste(); else if (command === 'pasteAndMatchStyle') page.pasteAndMatchStyle()
+})
 ipcMain.handle('shell:openExternal', (_e, url: string) => { if (/^https?:\/\//.test(url)) return shell.openExternal(url) })
 
 // MARK: Fonts
@@ -425,6 +431,12 @@ ipcMain.handle('window:reload', () => mainWindow?.webContents.reload())
 ipcMain.handle('window:float', (_e, on: boolean) => mainWindow?.setAlwaysOnTop(!!on, 'floating'))
 ipcMain.handle('window:opacity', (_e, value: number) => mainWindow?.setOpacity(Math.min(1, Math.max(0.2, Number(value) || 1))))
 ipcMain.handle('app:version', () => app.getVersion())
+/** Loads the app's page in a window; a hash picks another view of it, such as the picture preview. */
+function loadPage(win: BrowserWindow, hash?: string) {
+  if (process.env.FRAMES_RENDERER_URL) win.loadURL(process.env.FRAMES_RENDERER_URL + (hash ? `#${hash}` : ''))
+  else win.loadFile(join(__dirname, '..', 'renderer', 'index.html'), hash ? { hash } : undefined)
+}
+setUpPeek({ main: () => mainWindow, assetsDir, plainName, load: loadPage, roundCorners })
 ipcMain.handle('update:check', () => checkForUpdates(mainWindow, true))
 /** The saved layouts, by name, for the Layout menu. */
 let layouts: { id: string; name: string }[] = []
@@ -501,8 +513,7 @@ function createWindow() {
   win.on('leave-full-screen', () => win.webContents.send('fullscreen', false))
   win.on('closed', () => { mainWindow = null })
   watchForFailures(win)
-  if (process.env.FRAMES_RENDERER_URL) win.loadURL(process.env.FRAMES_RENDERER_URL)
-  else win.loadFile(join(__dirname, '..', 'renderer', 'index.html'))
+  loadPage(win)
   win.webContents.once('did-finish-load', () => {
     deliverFiles()
     if (process.env.FRAMES_TEST_OUT) runTestSteps(win).then(() => app.quit())
@@ -539,7 +550,10 @@ function buildMenu() {
       { label: tr('Undo'), accelerator: 'CmdOrCtrl+Z', registerAccelerator: false, click: () => send('undo') },
       { label: tr('Redo'), accelerator: 'CmdOrCtrl+Shift+Z', registerAccelerator: false, click: () => send('redo') },
       { type: 'separator' },
-      { role: 'cut' as const }, { role: 'copy' as const }, { role: 'paste' as const }, { role: 'selectAll' as const },
+      { role: 'cut' as const }, { role: 'copy' as const }, { role: 'paste' as const },
+      // Copied text keeps its look when pasted; this leaves the look behind.
+      { role: 'pasteAndMatchStyle' as const, label: tr('Paste without Formatting'), accelerator: 'CmdOrCtrl+Shift+V' },
+      { role: 'selectAll' as const },
     ] },
     { label: tr('View'), submenu: [
       { label: tr('Find in All Projects…'), accelerator: 'CmdOrCtrl+F', click: () => send('find') },

@@ -101,7 +101,7 @@ struct FloatingBar<Content: View>: View {
 
     private var strip: some View {
         HStack(spacing: 14) { content }
-            .buttonStyle(.plain)
+            .buttonStyle(GlassButtonStyle())
             .menuStyle(.borderlessButton)
             .menuIndicator(.hidden)
             .tint(Color.secondary)

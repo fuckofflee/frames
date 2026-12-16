@@ -197,7 +197,7 @@ function SiteView({ site, project, resizing }: { site: { id: string; name: strin
   const [nav, setNav] = useState({ url: '', title: '', back: false, forward: false, loading: true })
   const [address, setAddress] = useState(start)
   const typing = useRef(false)
-  const dragging = useUI(s => !!(s.crop || s.sketch))
+  const dragging = useUI(s => !!s.sketch)
 
   useEffect(() => { void window.studio.webviewPreload().then(setPreload) }, [])
   useEffect(() => {

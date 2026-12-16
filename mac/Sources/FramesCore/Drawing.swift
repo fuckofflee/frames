@@ -117,6 +117,7 @@ extension Moodboard {
                     let height = measure(string, size.points * CGFloat(next), width)
                     item.frame = CGRect(x: centre.x - width / 2, y: centre.y - height / 2, width: width, height: height)
                     item.fontScale = abs(next - 1) < 0.005 ? nil : (next * 1000).rounded() / 1000
+                    item.textStyle = nil
                 case .drawing:
                     let width = max(item.frame.width * CGFloat(factor), 4), height = max(item.frame.height * CGFloat(factor), 4)
                     item.frame = CGRect(x: centre.x - width / 2, y: centre.y - height / 2, width: width, height: height)
@@ -131,7 +132,9 @@ extension Moodboard {
         for id in ids {
             update(id) { item in
                 switch item.content {
-                case .text: item.color = hex
+                case .text:
+                    item.color = hex
+                    item.textStyle = nil
                 case .drawing(var d):
                     for i in d.strokes.indices { d.strokes[i].color = hex }
                     item.content = .drawing(d)

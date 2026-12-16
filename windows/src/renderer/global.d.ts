@@ -37,6 +37,8 @@ export interface FramesApi {
   makeVideo(target: string, frames: { jpeg: ArrayBuffer; seconds: number }[], soundtrack: string | null, width: number, height: number): Promise<string>
   revealInFolder(path: string): Promise<void>
   copyImage(png: ArrayBuffer): Promise<void>
+  /** Runs Cut, Copy, Paste or Paste without Formatting on the page, as the Edit menu does. */
+  editCommand(command: 'cut' | 'copy' | 'paste' | 'pasteAndMatchStyle'): Promise<void>
   openExternal(url: string): Promise<void>
   webviewPreload(): Promise<string>
   onOpenFile(handler: (path: string) => void): void
@@ -51,5 +53,18 @@ export interface FramesApi {
   onUpdateProgress(handler: (percent: number) => void): void
   onFullScreen(handler: (on: boolean) => void): void
   setTitleBarColors(symbol: string): Promise<void>
+  /** Quick Look, in a window of its own. Missing on Android. */
+  peekToggle?(items: PeekItem[], index: number): Promise<boolean>
+  peekShow?(items: PeekItem[], index: number): Promise<boolean>
+  peekFollow?(items: PeekItem[]): Promise<void>
+  peekGet?(): Promise<{ items: PeekItem[]; index: number }>
+  peekClose?(): Promise<void>
+  peekCurrent?(index: number): Promise<void>
+  peekFullScreen?(): Promise<void>
+  peekOpenFile?(fileName: string): Promise<boolean>
+  peekReveal?(fileName: string): Promise<void>
+  onPeekItems?(handler: (items: PeekItem[], index: number) => void): void
+  onPeekOpen?(handler: (open: boolean) => void): void
 }
+export interface PeekItem { fileName: string; title: string; video: boolean; width: number; height: number }
 declare global { interface Window { studio: FramesApi; EyeDropper?: new () => { open(): Promise<{ sRGBHex: string }> }; queryLocalFonts?: () => Promise<{ family: string; style: string; postscriptName: string }[]> } }

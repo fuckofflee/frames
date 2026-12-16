@@ -112,6 +112,11 @@ final class MindMapTests: XCTestCase {
         let group = board.frameGroup([a.id, b.id], name: "Pair", color: "#2F7DE0")
         XCTAssertNotNil(group)
         XCTAssertEqual(board.groupStyles?.first?.name, "Pair")
+        // Grouping a group again keeps its name, colour and fill.
+        board.updateGroupStyle(group!) { $0.opacity = 0.4 }
+        XCTAssertEqual(board.frameGroup([a.id, b.id], name: "Other", color: "#E0402F"), group)
+        XCTAssertEqual(board.groupStyles, [GroupStyle(id: group!, name: "Pair", color: "#2F7DE0", opacity: 0.4)])
+        XCTAssertEqual(board.groupStyles?.first?.fill, 0.4)
         board.ungroup([a.id])
         XCTAssertNil(board.groupStyles)
 

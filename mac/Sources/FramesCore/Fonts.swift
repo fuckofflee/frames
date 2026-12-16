@@ -60,8 +60,11 @@ public enum FontCatalog {
 extension CanvasItem {
     /// The height a specimen needs for its sample, at the width of its frame.
     public static func specimenHeight(_ specimen: FontSpecimen, width: CGFloat) -> CGFloat {
-        let lines = max(1, ceil(CGFloat(specimen.sample.count) * specimen.points * 0.52 / max(width, 1)))
-        return 22 + lines * specimen.points * 1.3
+        // The sample is shown twice side by side, black on white and white on black,
+        // because type looks heavier light on dark: each half is a little under half the width.
+        let half = max((width - 6) / 2 - 16, 1)
+        let lines = max(1, ceil(CGFloat(specimen.sample.count) * specimen.points * 0.52 / half))
+        return 22 + 16 + lines * specimen.points * 1.3
     }
 }
 

@@ -14,7 +14,10 @@ import { WindowFloatControl } from './WindowFloat'
 import { newNote, noteLinkMenu } from './Notes'
 import { openInNewArea, reveal, showNotes, toggleNotes } from './areaState'
 
-export const sectionKinds: SectionKind[] = ['moodboard', 'mindmap', 'storyboard', 'palette', 'typography']
+/** What can be added as a new section. A mind map is a moodboard with its mind map mode on, so it isn't offered on its own; older mind maps still open as before. */
+export const sectionKinds: SectionKind[] = ['moodboard', 'storyboard', 'palette', 'typography']
+/** Templates can still start with a mind map. */
+export const templateKinds: SectionKind[] = ['moodboard', 'mindmap', 'storyboard', 'palette', 'typography']
 
 /** A blank project, or one from a built-in or saved template. Returns its identifier. */
 export function createProject(from?: TemplateSection[] | UserTemplate, name = 'Untitled Project'): string {

@@ -54,9 +54,35 @@ export function resizeFromCorner(r: Rect, corner: Corner, delta: [number, number
   const nw = w * factor, nh = h * factor
   return rect(isLeft(corner) ? maxX(r) - nw : rx(r), isTop(corner) ? maxY(r) - nh : ry(r), nw, nh)
 }
-/** Resizing a turned item: the opposite corner stays where it appears. */
-export function resizeTurned(r: Rect, corner: Corner, delta: [number, number], degrees: number): Rect {
-  const resized = resizeFromCorner(r, corner, rotateVector(delta, -degrees))
+/** Resizing a turned item: the opposite corner stays where it appears. `free` (Shift) lets width and height change apart. */
+export function resizeTurned(r: Rect, corner: Corner, delta: [number, number], degrees: number, free = false): Rect {
+  const local = rotateVector(delta, -degrees)
+  return keepingCorner(r, corner, free ? resizeFreely(r, corner, local) : resizeFromCorner(r, corner, local), degrees)
+}
+/** Moves the dragged corner wherever the pointer goes; the opposite corner stays. */
+export function resizeFreely(r: Rect, corner: Corner, delta: [number, number]): Rect {
+  const w = Math.max(rw(r) + (isLeft(corner) ? -delta[0] : delta[0]), Math.min(minimumSide, rw(r)))
+  const h = Math.max(rh(r) + (isTop(corner) ? -delta[1] : delta[1]), Math.min(minimumSide, rh(r)))
+  return rect(isLeft(corner) ? maxX(r) - w : rx(r), isTop(corner) ? maxY(r) - h : ry(r), w, h)
+}
+/** Cropping by dragging a corner (Alt): the picture stays where it is and the frame shows more or less
+ *  of it, never past its edges. Gives the new frame and the part shown, undefined for all of it. */
+export function cropResize(r: Rect, corner: Corner, delta: [number, number], degrees: number, crop?: Rect): { frame: Rect; crop?: Rect } {
+  const c = crop && rw(crop) > 0 && rh(crop) > 0 ? crop : rect(0, 0, 1, 1)
+  const fw = rw(r) / rw(c), fh = rh(r) / rh(c)
+  const fx = rx(r) - rx(c) * fw, fy = ry(r) - ry(c) * fh
+  const [dx, dy] = rotateVector(delta, -degrees)
+  const minW = Math.min(minimumSide, rw(r)), minH = Math.min(minimumSide, rh(r))
+  let x0 = rx(r), x1 = maxX(r), y0 = ry(r), y1 = maxY(r)
+  if (isLeft(corner)) x0 = Math.min(Math.max(x0 + dx, fx), x1 - minW); else x1 = Math.max(Math.min(x1 + dx, fx + fw), x0 + minW)
+  if (isTop(corner)) y0 = Math.min(Math.max(y0 + dy, fy), y1 - minH); else y1 = Math.max(Math.min(y1 + dy, fy + fh), y0 + minH)
+  const frame = rect(x0, y0, x1 - x0, y1 - y0)
+  const shown = rect((x0 - fx) / fw, (y0 - fy) / fh, (x1 - x0) / fw, (y1 - y0) / fh)
+  const whole = rx(shown) < 0.001 && ry(shown) < 0.001 && rw(shown) > 0.999 && rh(shown) > 0.999
+  return { frame: keepingCorner(r, corner, frame, degrees), crop: whole ? undefined : shown }
+}
+/** Moves a resized frame so the corner opposite the dragged one stays where it appears on a turned item. */
+function keepingCorner(r: Rect, corner: Corner, resized: Rect, degrees: number): Rect {
   if (!degrees) return resized
   const anchor: Point = [isLeft(corner) ? maxX(r) : rx(r), isTop(corner) ? maxY(r) : ry(r)]
   const shown = (q: Rect): Point => { const v = rotateVector([anchor[0] - midX(q), anchor[1] - midY(q)], degrees); return [midX(q) + v[0], midY(q) + v[1]] }
@@ -272,6 +298,7 @@ export function scaleItems(m: Moodboard, ids: Set<UUID>, factor: number, measure
       const h = textHeight(i.content.text._0, textPoints[i.content.text._1] * next, w, measure)
       i.frame = rect(cx - w / 2, cy - h / 2, w, h)
       setFontScale(i, next)
+      delete i.textStyle
     } else if ('drawing' in i.content) {
       const w = Math.max(rw(i.frame) * factor, 4), h = Math.max(rh(i.frame) * factor, 4)
       i.frame = rect(cx - w / 2, cy - h / 2, w, h)
@@ -281,7 +308,7 @@ export function scaleItems(m: Moodboard, ids: Set<UUID>, factor: number, measure
 export function recolor(m: Moodboard, ids: Set<UUID>, hex: string) {
   for (const i of m.items) {
     if (!ids.has(i.id)) continue
-    if ('text' in i.content) i.color = hex
+    if ('text' in i.content) { i.color = hex; delete i.textStyle }
     else if ('drawing' in i.content) for (const s of i.content.drawing._0.strokes) s.color = hex
   }
 }
@@ -332,7 +359,9 @@ export function eraseAt(m: Moodboard, p: Point, radius: number) {
 
 // MARK: Typography
 
-export const specimenHeight = (s: FontSpecimen, width: number) => 22 + Math.max(1, Math.ceil((s.sample.length * s.points * 0.52) / Math.max(width, 1))) * s.points * 1.3
+/** The sample is shown twice side by side, black on white and white on black, because type looks heavier light on dark. */
+export const specimenHeight = (s: FontSpecimen, width: number) =>
+  22 + 16 + Math.max(1, Math.ceil((s.sample.length * s.points * 0.52) / Math.max((width - 6) / 2 - 16, 1))) * s.points * 1.3
 export function addSpecimens(m: Moodboard, list: FontSpecimen[], origin: Point): Set<UUID> {
   const width = 520
   let y = origin[1]

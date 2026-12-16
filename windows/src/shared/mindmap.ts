@@ -232,9 +232,15 @@ export function frameGroup(m: Moodboard, ids: Set<UUID>, name: string, color: st
   const only = shared.size === 1 ? [...shared][0] : undefined
   if (only) group = only
   else { group = uuid(); for (const i of chosen) i.groupID = group }
-  m.groupStyles = [...(m.groupStyles ?? []).filter(g => g.id !== group), { id: group, name, color }]
+  // A group already framed keeps its name and look.
+  if (m.groupStyles?.some(g => g.id === group)) return group
+  m.groupStyles = [...(m.groupStyles ?? []), { id: group, name, color }]
   return group
 }
+
+export const defaultGroupOpacity = 0.07
+/** The fill's alpha. */
+export const groupFill = (g: GroupStyle) => g.opacity ?? defaultGroupOpacity
 
 export function updateGroupStyle(m: Moodboard, id: UUID, change: (g: GroupStyle) => void) {
   const g = m.groupStyles?.find(x => x.id === id)

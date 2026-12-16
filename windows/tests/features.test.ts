@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { CanvasItem, Moodboard, Project, addSection, kindOf, moodboardOf, newProject, renewIdentifiers, uuid } from '../src/shared/model'
 import { rect, rx, ry, rw, rh, removeItems, intersects, bringForward, sendBackward } from '../src/shared/board'
 import {
-  addChild, addSibling, branchColor, branchPath, childrenOf, copyLinks, depthOf, descendants, frameGroup, hiddenIDs, keepsLayout, layoutMindMap, link,
+  addChild, addSibling, branchColor, branchPath, childrenOf, copyLinks, depthOf, descendants, frameGroup, groupFill, hiddenIDs, keepsLayout, layoutMindMap, link,
   parentOf, place, resizeNode, setAllCollapsed, settle, sideOf, toggleCollapsed, unlink,
 } from '../src/shared/mindmap'
 import { addNote, blockPrefix, deleteNote, findLinks, linkTarget, linkURL, nextPrefix, noteTags, noteTitle, notesLinkingTo, parseLink, sortedNotes, updateNote } from '../src/shared/notes'
@@ -119,6 +119,12 @@ describe('mind maps', () => {
     addChild(m, a, root.id)
     const g = frameGroup(m, new Set([root.id, a.id]), 'Group', '#E0402F')
     expect(m.groupStyles).toEqual([{ id: g, name: 'Group', color: '#E0402F' }])
+    // Grouping a group again keeps its name, colour and fill.
+    m.groupStyles![0].opacity = 0.4
+    expect(frameGroup(m, new Set([root.id, a.id]), 'Other', '#2F7DE0')).toBe(g)
+    expect(m.groupStyles).toEqual([{ id: g, name: 'Group', color: '#E0402F', opacity: 0.4 }])
+    expect(groupFill(m.groupStyles![0])).toBe(0.4)
+    delete m.groupStyles![0].opacity
     const copies = new Map([[root.id, uuid()], [a.id, uuid()]])
     copyLinks(m, copies)
     expect(m.links).toContainEqual({ parent: copies.get(root.id), child: copies.get(a.id) })

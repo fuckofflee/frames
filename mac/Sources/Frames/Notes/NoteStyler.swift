@@ -147,10 +147,16 @@ enum NoteStyler {
     private static let bareURL = try! NSRegularExpression(pattern: #"(?<![(\[])\bhttps?://[^\s)\]]+"#)
 
     /// Restyles the whole note. Notes are short, so this is quick enough to run on every change.
-    static func style(_ storage: NSTextStorage, accent: NSColor, describe: (NoteLink) -> NoteLinkTarget?) {
+    /// Marks such as "**", "*", "##" and a link's "(https://…)" are hidden, except on the lines
+    /// in `reveal` (where the caret is), so they can still be seen and changed there.
+    static func style(_ storage: NSTextStorage, accent: NSColor, describe: (NoteLink) -> NoteLinkTarget?, reveal: [NSRange] = []) {
         let text = storage.string
         let ns = text as NSString
         let full = NSRange(location: 0, length: ns.length)
+        func shown(_ range: NSRange) -> Bool {
+            reveal.contains { NSIntersectionRange($0, range).length > 0 || NSLocationInRange(range.location, $0) }
+        }
+        let hidden: [NSAttributedString.Key: Any] = [.font: NSFont.systemFont(ofSize: 0.01), .foregroundColor: NSColor.clear]
         let faded = NSColor.tertiaryLabelColor
         let secondary = NSColor.secondaryLabelColor
 
@@ -204,8 +210,8 @@ enum NoteStyler {
                 paragraph.paragraphSpacingBefore = level == 1 ? 10 : 6
                 storage.addAttributes([.font: NSFont.systemFont(ofSize: size, weight: level <= 2 ? .bold : .semibold),
                                        .paragraphStyle: paragraph], range: line)
-                storage.addAttributes([.foregroundColor: faded, .font: NSFont.systemFont(ofSize: size * 0.7, weight: .regular)],
-                                      range: mark)
+                storage.addAttributes(shown(line) ? [.foregroundColor: faded, .font: NSFont.systemFont(ofSize: size * 0.7, weight: .regular)]
+                                      : hidden, range: mark)
                 return
             }
             // Wrapped lines of lists and quotes start under the text, not under the mark.
@@ -246,9 +252,12 @@ enum NoteStyler {
             }
         }
         /// Fades the marks at both ends of a match.
+        /// Fades the marks at both ends of a match, or hides them away from the caret.
         func fadeEnds(_ match: NSTextCheckingResult, _ length: Int) {
-            storage.addAttribute(.foregroundColor, value: faded, range: NSRange(location: match.range.location, length: length))
-            storage.addAttribute(.foregroundColor, value: faded, range: NSRange(location: NSMaxRange(match.range) - length, length: length))
+            let ends = [NSRange(location: match.range.location, length: length), NSRange(location: NSMaxRange(match.range) - length, length: length)]
+            for end in ends {
+                if shown(match.range) { storage.addAttribute(.foregroundColor, value: faded, range: end) } else { storage.addAttributes(hidden, range: end) }
+            }
         }
 
         each(code) { match in
@@ -269,7 +278,11 @@ enum NoteStyler {
         }
         each(webLink) { match in
             guard let url = URL(string: ns.substring(with: match.range(at: 2))) else { return }
-            storage.addAttribute(.foregroundColor, value: faded, range: match.range)
+            if shown(match.range) { storage.addAttribute(.foregroundColor, value: faded, range: match.range) } else {
+                // Away from the caret only the words show.
+                storage.addAttributes(hidden, range: match.range)
+                storage.addAttribute(.font, value: NSFont.systemFont(ofSize: baseSize), range: match.range(at: 1))
+            }
             storage.addAttributes([.link: url, .foregroundColor: accent, .underlineStyle: NSUnderlineStyle.single.rawValue,
                                    .toolTip: url.absoluteString], range: match.range(at: 1))
         }

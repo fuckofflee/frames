@@ -105,6 +105,7 @@ struct AreaDragHandle: ViewModifier {
                     let areas = AreaStore.shared
                     guard let drag, let id, !areas.isSingle, areas.maximized == nil,
                           areas.root.leaves.first(where: { $0.id == id })?.isLocked == false else { return }
+                    if drag.dragged == nil { Haptics.grab() }
                     drag.dragged = id
                     drag.location = value.location
                     drag.target = areas.root.leaves.first { $0.id != id && drag.frames[$0.id]?.contains(value.location) == true }?.id
@@ -116,6 +117,7 @@ struct AreaDragHandle: ViewModifier {
                     if !areas.isSingle, areas.root.leaves.contains(where: { ($0.id == id || $0.id == drag.target) && $0.isLocked }) {
                         store.announce(String(localized: "This area is locked. Unlock it to move it."))
                     } else if let from = drag.dragged, let to = drag.target {
+                        Haptics.drop()
                         withAnimation(.snappy(duration: 0.22)) { areas.swapAreas(from, to) }
                     }
                     drag.dragged = nil
@@ -348,7 +350,7 @@ struct AreaMenu: View {
             item(Text(AreaKind.browse.title), AreaKind.browse.symbol, selected: area.kind == .browse) { areas.setKind(area.id, .browse) }
             Divider()
             Menu {
-                ForEach(SectionKind.allCases, id: \.self) { kind in
+                ForEach(SectionKind.addable, id: \.self) { kind in
                     Button { show(Self.newSection(kind, in: project, store: store)) } label: {
                         Label(LocalizedStringKey(kind.title), systemImage: kind.symbol)
                     }
